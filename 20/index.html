@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Vocabulary Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f5efe6;
+    min-height: 100vh;
+    color: #3a2e26;
+    padding-bottom: 40px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 12px 24px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 30px;
+    color: #5a4a3e;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tab:hover {
+    background: #f0e6d8;
+  }
+
+  .tab.active {
+    background: #a0714f;
+    border-color: #a0714f;
+    color: #fff;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 10px;
+    background: #e8ddd0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c4956a, #a0714f);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-counter {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #5a4a3e;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(160,113,79,0.08);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #3a2e26;
+  }
+
+  .card-number {
+    width: 40px;
+    height: 40px;
+    background: #a0714f;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .card-badge {
+    padding: 6px 16px;
+    background: #f5efe6;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #7a6a5e;
+  }
+
+  .card-subtitle {
+    color: #7a6a5e;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  /* Exercise 1: Word cards grid */
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+  }
+
+  .word-card {
+    background: #f5ede4;
+    border-radius: 16px;
+    padding: 25px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .word-card:hover {
+    background: #ede3d6;
+    transform: translateY(-2px);
+  }
+
+  .word-card.flipped {
+    background: #e8f5e9;
+  }
+
+  .word-card-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #3a2e26;
+  }
+
+  .word-card-translation {
+    font-size: 0.95rem;
+    color: #5a8a5a;
+    font-weight: 600;
+    margin-top: 5px;
+  }
+
+  .speak-icon {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .speak-icon:hover {
+    opacity: 1;
+  }
+
+  /* Exercise 2: Matching pairs */
+  .match-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .match-item {
+    padding: 14px 18px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .match-item:hover {
+    background: #f5ede4;
+  }
+
+  .match-item.selected {
+    border-color: #a0714f;
+    background: #f5ede4;
+  }
+
+  .match-item.matched {
+    border-color: #7ab87a;
+    background: #e8f5e9;
+    color: #5a8a5a;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .match-item.wrong {
+    border-color: #d97a7a;
+    background: #fde8e8;
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Exercise 3 & 4: Quiz */
+  .quiz-item {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .quiz-item:last-child {
+    border-bottom: none;
+  }
+
+  .quiz-question {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #3a2e26;
+  }
+
+  .quiz-question .q-num {
+    color: #a0714f;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .quiz-option {
+    padding: 10px 18px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #3a2e26;
+  }
+
+  .quiz-option:hover:not(.disabled) {
+    background: #f5ede4;
+    border-color: #c4956a;
+  }
+
+  .quiz-option.correct {
+    background: #e8f5e9;
+    border-color: #7ab87a;
+    color: #5a8a5a;
+  }
+
+  .quiz-option.wrong {
+    background: #fde8e8;
+    border-color: #d97a7a;
+    color: #c45a5a;
+  }
+
+  .quiz-option.disabled {
+    cursor: default;
+  }
+
+  /* Exercise 5: Fill in blank */
+  .fill-item {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .fill-item:last-child { border-bottom: none; }
+
+  .fill-sentence {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    color: #3a2e26;
+  }
+
+  .fill-blank {
+    display: inline-block;
+    min-width: 120px;
+    border-bottom: 2px solid #a0714f;
+    margin: 0 5px;
+    text-align: center;
+    color: #a0714f;
+    font-weight: 800;
+  }
+
+  .fill-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .fill-option {
+    padding: 10px 18px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #3a2e26;
+  }
+
+  .fill-option:hover:not(.disabled) {
+    background: #f5ede4;
+  }
+
+  .fill-option.correct {
+    background: #e8f5e9;
+    border-color: #7ab87a;
+    color: #5a8a5a;
+  }
+
+  .fill-option.wrong {
+    background: #fde8e8;
+    border-color: #d97a7a;
+    color: #c45a5a;
+  }
+
+  .fill-option.disabled { cursor: default; }
+
+  /* Results */
+  .results-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .results-emoji { font-size: 4rem; margin-bottom: 15px; }
+  .results-title { font-size: 2rem; font-weight: 800; margin-bottom: 10px; color: #a0714f; }
+  .results-score { font-size: 1.1rem; color: #7a6a5e; margin-bottom: 30px; }
+
+  .restart-btn {
+    padding: 14px 40px;
+    background: #a0714f;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .restart-btn:hover {
+    background: #8a5f3f;
+    transform: translateY(-2px);
+  }
+
+  .hidden { display: none !important; }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 9999;
+    animation: confetti-fall linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    to { top: 110vh; transform: rotate(720deg); }
+  }
+
+  @media (max-width: 600px) {
+    .match-columns { grid-template-columns: 1fr; }
+    .word-grid { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 20px; }
+    .tab { padding: 10px 16px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-part="1">Часть 1</button>
+    <button class="tab" data-part="2">Часть 2</button>
+    <button class="tab" data-part="3">Часть 3</button>
+    <button class="tab" data-part="all">Всё вместе</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+    <div class="progress-counter" id="progress-counter">0 / 0</div>
+  </div>
+
+  <!-- EXERCISE 1: New words -->
+  <div class="card" id="ex1">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">1</div>
+        Новые слова
+      </div>
+      <div class="card-badge" id="ex1-badge">10 слов</div>
+    </div>
+    <div class="card-subtitle">Нажми на карточку — увидишь перевод. 🔊 — послушай. Проговори каждое слово вслух.</div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <!-- EXERCISE 2: Match pairs -->
+  <div class="card" id="ex2">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">2</div>
+        Соедини пары
+      </div>
+    </div>
+    <div class="card-subtitle">Нажми на английское слово, потом на его перевод.</div>
+    <div class="match-columns" id="match-columns"></div>
+  </div>
+
+  <!-- EXERCISE 3: EN → RU quiz -->
+  <div class="card" id="ex3">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">3</div>
+        Выбери перевод
+      </div>
+    </div>
+    <div class="card-subtitle">Выбери правильный перевод для каждого слова.</div>
+    <div id="quiz-en-ru"></div>
+  </div>
+
+  <!-- EXERCISE 4: RU → EN quiz -->
+  <div class="card" id="ex4">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">4</div>
+        Выбери слово
+      </div>
+    </div>
+    <div class="card-subtitle">Выбери английское слово для каждого перевода.</div>
+    <div id="quiz-ru-en"></div>
+  </div>
+
+  <!-- EXERCISE 5: Fill in blank -->
+  <div class="card" id="ex5">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">5</div>
+        Вставь слово
+      </div>
+      <div class="card-badge" id="ex5-badge">0 / 0</div>
+    </div>
+    <div class="card-subtitle">Это предложения. Выбери слово, которое подходит.</div>
+    <div id="fill-blanks"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="results">
+    <div class="results-screen">
+      <div class="results-emoji" id="results-emoji">🎉</div>
+      <div class="results-title" id="results-title">Отлично!</div>
+      <div class="results-score" id="results-score"></div>
+      <button class="restart-btn" onclick="restartPart()">🔄 Пройти ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== VOCABULARY =====
+const group1 = [
+  { en: "hardly", ru: "едва, почти не" },
+  { en: "hardly ever", ru: "почти никогда" },
+  { en: "hard working", ru: "трудолюбивый" },
+  { en: "work hard", ru: "усердно работать" },
+  { en: "seldom", ru: "редко" },
+  { en: "at the weekend", ru: "на выходных" },
+  { en: "at night", ru: "ночью" },
+  { en: "at noon", ru: "в полдень" },
+  { en: "real estate", ru: "недвижимость" },
+  { en: "attractions", ru: "достопримечательности" }
+];
+
+const group2 = [
+  { en: "go sightseeing", ru: "осматривать достопримечательности" },
+  { en: "sign", ru: "знак, вывеска" },
+  { en: "fly", ru: "муха" },
+  { en: "canteen", ru: "столовая" },
+  { en: "remark", ru: "замечание" },
+  { en: "kettle", ru: "чайник (для кипячения)" },
+  { en: "teapot", ru: "заварочный чайник" },
+  { en: "pot", ru: "горшок, кастрюля" },
+  { en: "pottery", ru: "гончарное дело, керамика" },
+  { en: "it depends on", ru: "это зависит от" }
+];
+
+// Fill-in sentences
+const fillSentences = [
+  { group: 1, sentence: "I ___ go to the gym — maybe once a month.", answer: "hardly ever", options: ["hardly ever", "at noon", "pottery", "canteen"] },
+  { group: 1, sentence: "She is a very ___ person, always busy with projects.", answer: "hard working", options: ["hard working", "at night", "sign", "pot"] },
+  { group: 1, sentence: "We usually relax ___.", answer: "at the weekend", options: ["at the weekend", "real estate", "kettle", "remark"] },
+  { group: 1, sentence: "The stars are beautiful ___.", answer: "at night", options: ["at night", "seldom", "teapot", "fly"] },
+  { group: 1, sentence: "Let's meet ___ for lunch.", answer: "at noon", options: ["at noon", "hardly", "pottery", "canteen"] },
+  { group: 1, sentence: "He ___ complains about his job.", answer: "seldom", options: ["seldom", "at the weekend", "sign", "kettle"] },
+  { group: 1, sentence: "They invest in ___ in the city center.", answer: "real estate", options: ["real estate", "hardly ever", "teapot", "remark"] },
+  { group: 1, sentence: "Tourists love visiting local ___.", answer: "attractions", options: ["attractions", "pot", "seldom", "at noon"] },
+  { group: 1, sentence: "I ___ know the answer to this question.", answer: "hardly", options: ["hardly", "at the weekend", "teapot", "fly"] },
+  { group: 1, sentence: "You need to ___ to achieve your goals.", answer: "work hard", options: ["work hard", "sign", "pottery", "at night"] },
+
+  { group: 2, sentence: "When we travel, we always ___.", answer: "go sightseeing", options: ["go sightseeing", "hard working", "kettle", "fly"] },
+  { group: 2, sentence: "Follow the ___ to find the exit.", answer: "sign", options: ["sign", "at night", "pottery", "hardly"] },
+  { group: 2, sentence: "A ___ landed on the windowsill.", answer: "fly", options: ["fly", "canteen", "at the weekend", "remark"] },
+  { group: 2, sentence: "Students eat lunch in the school ___.", answer: "canteen", options: ["canteen", "real estate", "teapot", "seldom"] },
+  { group: 2, sentence: "His ___ about my outfit was unnecessary.", answer: "remark", options: ["remark", "at noon", "pot", "hardly ever"] },
+  { group: 2, sentence: "Boil water in the ___ before making tea.", answer: "kettle", options: ["kettle", "attractions", "sign", "at night"] },
+  { group: 2, sentence: "Pour the tea from the ___ into cups.", answer: "teapot", options: ["teapot", "hard working", "fly", "at the weekend"] },
+  { group: 2, sentence: "She bought a flower ___ for the garden.", answer: "pot", options: ["pot", "go sightseeing", "seldom", "canteen"] },
+  { group: 2, sentence: "She learned ___ at an art school.", answer: "pottery", options: ["pottery", "real estate", "at noon", "hardly"] },
+  { group: 2, sentence: "Whether we go outside ___ the weather.", answer: "it depends on", options: ["it depends on", "attractions", "kettle", "remark"] }
+];
+
+// ===== STATE =====
+let currentPart = '1';
+let activeWords = [...group1];
+let totalScore = 0;
+let totalQuestions = 0;
+let matchSelected = null;
+let matchPairs = [];
+let matchedCount = 0;
+
+// ===== UTILS =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function getWords() {
+  if (currentPart === '1') return [...group1];
+  if (currentPart === '2') return [...group2];
+  return [...group1, ...group2];
+}
+
+function getFillSentences() {
+  if (currentPart === 'all') return [...fillSentences];
+  return fillSentences.filter(s => s.group == currentPart);
+}
+
+function updateProgress() {
+  const counter = document.getElementById('progress-counter');
+  const fill = document.getElementById('progress-fill');
+  counter.textContent = `${totalScore} / ${totalQuestions}`;
+  const pct = totalQuestions > 0 ? (totalScore / totalQuestions) * 100 : 0;
+  fill.style.width = pct + '%';
+}
+
+// ===== TABS =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentPart = tab.dataset.part;
+    activeWords = getWords();
+    totalScore = 0;
+    totalQuestions = 0;
+    updateProgress();
+    renderAll();
+  });
+});
+
+// ===== RENDER ALL =====
+function renderAll() {
+  renderEx1();
+  renderEx2();
+  renderEx3();
+  renderEx4();
+  renderEx5();
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('ex1').classList.remove('hidden');
+  document.getElementById('ex2').classList.remove('hidden');
+  document.getElementById('ex3').classList.remove('hidden');
+  document.getElementById('ex4').classList.remove('hidden');
+  document.getElementById('ex5').classList.remove('hidden');
+}
+
+// ===== EX1: Word cards =====
+function renderEx1() {
+  const grid = document.getElementById('word-grid');
+  grid.innerHTML = '';
+  document.getElementById('ex1-badge').textContent = `${activeWords.length} слов`;
+
+  activeWords.forEach(word => {
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.innerHTML = `
+      <span class="speak-icon" onclick="event.stopPropagation(); speak('${word.en.replace(/'/g, "\\'")}')">🔊</span>
+      <div class="word-card-text">${word.en}</div>
+      <div class="word-card-translation hidden">${word.ru}</div>
+    `;
+    card.addEventListener('click', () => {
+      const trans = card.querySelector('.word-card-translation');
+      trans.classList.toggle('hidden');
+      card.classList.toggle('flipped');
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ===== EX2: Match pairs =====
+function renderEx2() {
+  const container = document.getElementById('match-columns');
+  container.innerHTML = '';
+  matchSelected = null;
+  matchedCount = 0;
+
+  const words = shuffle([...activeWords]);
+  const enItems = words.map(w => ({ text: w.en, type: 'en', id: w.en }));
+  const ruItems = shuffle(words).map(w => ({ text: w.ru, type: 'ru', id: w.en }));
+
+  // Interleave
+  const allItems = [];
+  enItems.forEach(e => allItems.push(e));
+  ruItems.forEach(r => allItems.push(r));
+  const shuffled = shuffle(allItems);
+
+  shuffled.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.text;
+    div.dataset.id = item.id;
+    div.dataset.type = item.type;
+    div.addEventListener('click', () => selectMatch(div));
+    container.appendChild(div);
+  });
+}
+
+function selectMatch(el) {
+  if (el.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+  } else {
+    if (matchSelected === el) {
+      el.classList.remove('selected');
+      matchSelected = null;
+      return;
+    }
+    if (matchSelected.dataset.type === el.dataset.type) {
+      matchSelected.classList.remove('selected');
+      matchSelected = el;
+      el.classList.add('selected');
+      return;
+    }
+
+    if (matchSelected.dataset.id === el.dataset.id) {
+      matchSelected.classList.remove('selected');
+      matchSelected.classList.add('matched');
+      el.classList.add('matched');
+      matchedCount++;
+      totalScore++;
+      totalQuestions++;
+      updateProgress();
+      matchSelected = null;
+
+      if (matchedCount === activeWords.length) {
+        setTimeout(() => {
+          launchConfetti();
+          checkCompletion();
+        }, 300);
+      }
+    } else {
+      matchSelected.classList.add('wrong');
+      el.classList.add('wrong');
+      totalQuestions++;
+      updateProgress();
+      const ms = matchSelected;
+      setTimeout(() => {
+        ms.classList.remove('selected', 'wrong');
+        el.classList.remove('wrong');
+        matchSelected = null;
+      }, 600);
+    }
+  }
+}
+
+// ===== EX3: EN → RU quiz =====
+function renderEx3() {
+  const container = document.getElementById('quiz-en-ru');
+  container.innerHTML = '';
+  const words = shuffle([...activeWords]);
+
+  words.forEach((word, i) => {
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+
+    let options = [word.ru];
+    const others = activeWords.filter(w => w.en !== word.en);
+    const shuffledOthers = shuffle(others);
+    while (options.length < 4 && shuffledOthers.length > 0) {
+      const o = shuffledOthers.pop();
+      if (!options.includes(o.ru)) options.push(o.ru);
+    }
+    options = shuffle(options);
+
+    item.innerHTML = `
+      <div class="quiz-question">
+        <span class="q-num">${i + 1}.</span> ${word.en} 🔊
+      </div>
+      <div class="quiz-options">
+        ${options.map(o => `<button class="quiz-option" data-correct="${o === word.ru}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    // Speak on question click
+    item.querySelector('.quiz-question').addEventListener('click', () => speak(word.en));
+
+    item.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        item.querySelectorAll('.quiz-option').forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+
+        if (btn.dataset.correct === 'true') {
+          btn.classList.add('correct');
+          totalScore++;
+          speak(word.en);
+        } else {
+          btn.classList.add('wrong');
+          item.querySelectorAll('.quiz-option').forEach(b => {
+            if (b.dataset.correct === 'true') b.classList.add('correct');
+          });
+        }
+        updateProgress();
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(item);
+  });
+}
+
+// ===== EX4: RU → EN quiz =====
+function renderEx4() {
+  const container = document.getElementById('quiz-ru-en');
+  container.innerHTML = '';
+  const words = shuffle([...activeWords]);
+
+  words.forEach((word, i) => {
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+
+    let options = [word.en];
+    const others = activeWords.filter(w => w.en !== word.en);
+    const shuffledOthers = shuffle(others);
+    while (options.length < 4 && shuffledOthers.length > 0) {
+      const o = shuffledOthers.pop();
+      if (!options.includes(o.en)) options.push(o.en);
+    }
+    options = shuffle(options);
+
+    item.innerHTML = `
+      <div class="quiz-question">
+        <span class="q-num">${i + 1}.</span> ${word.ru}
+      </div>
+      <div class="quiz-options">
+        ${options.map(o => `<button class="quiz-option" data-correct="${o === word.en}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    item.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        item.querySelectorAll('.quiz-option').forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+
+        if (btn.dataset.correct === 'true') {
+          btn.classList.add('correct');
+          totalScore++;
+          speak(word.en);
+        } else {
+          btn.classList.add('wrong');
+          item.querySelectorAll('.quiz-option').forEach(b => {
+            if (b.dataset.correct === 'true') b.classList.add('correct');
+          });
+        }
+        updateProgress();
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(item);
+  });
+}
+
+// ===== EX5: Fill in blank =====
+function renderEx5() {
+  const container = document.getElementById('fill-blanks');
+  container.innerHTML = '';
+  const sentences = shuffle(getFillSentences());
+  document.getElementById('ex5-badge').textContent = `0 / ${sentences.length}`;
+
+  sentences.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'fill-item';
+
+    const options = shuffle([...item.options]);
+
+    div.innerHTML = `
+      <div class="fill-sentence">
+        <span class="q-num">${i + 1}.</span> ${item.sentence.replace('___', '<span class="fill-blank" id="fill-blank-' + i + '">___</span>')}
+      </div>
+      <div class="fill-options">
+        ${options.map(o => `<button class="fill-option" data-val="${o}" data-idx="${i}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    div.querySelectorAll('.fill-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        const idx = parseInt(btn.dataset.idx);
+        const allBtns = div.querySelectorAll('.fill-option');
+        allBtns.forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+
+        const blank = document.getElementById(`fill-blank-${idx}`);
+
+        if (btn.dataset.val === item.answer) {
+          btn.classList.add('correct');
+          blank.textContent = item.answer;
+          blank.style.color = '#5a8a5a';
+          blank.style.borderColor = '#7ab87a';
+          totalScore++;
+          speak(item.answer);
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach(b => {
+            if (b.dataset.val === item.answer) b.classList.add('correct');
+          });
+          blank.textContent = item.answer;
+          blank.style.color = '#c45a5a';
+        }
+        updateProgress();
+        document.getElementById('ex5-badge').textContent = `${totalScore} / ${totalQuestions}`;
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(div);
+  });
+}
+
+// ===== Check completion =====
+function checkCompletion() {
+  // Show results when all exercises done (simple check)
+  const expected = activeWords.length * 4 + getFillSentences().length;
+  if (totalQuestions >= expected) {
+    setTimeout(() => showResults(), 500);
+  }
+}
+
+function showResults() {
+  document.getElementById('ex1').classList.add('hidden');
+  document.getElementById('ex2').classList.add('hidden');
+  document.getElementById('ex3').classList.add('hidden');
+  document.getElementById('ex4').classList.add('hidden');
+  document.getElementById('ex5').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+
+  const pct = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
+
+  if (pct >= 80) {
+    document.getElementById('results-emoji').textContent = '🎉🏆';
+    document.getElementById('results-title').textContent = 'Превосходно!';
+    launchConfetti();
+  } else if (pct >= 60) {
+    document.getElementById('results-emoji').textContent = '👍';
+    document.getElementById('results-title').textContent = 'Хороший результат!';
+  } else {
+    document.getElementById('results-emoji').textContent = '💪';
+    document.getElementById('results-title').textContent = 'Продолжай тренироваться!';
+  }
+  document.getElementById('results-score').textContent =
+    `Правильно: ${totalScore} из ${totalQuestions} (${pct}%)`;
+}
+
+function restartPart() {
+  totalScore = 0;
+  totalQuestions = 0;
+  updateProgress();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== Confetti =====
+function launchConfetti() {
+  const colors = ['#a0714f', '#c4956a', '#7ab87a', '#d97a7a', '#e8c49a', '#8a9a7a'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (Math.random() * 8 + 5) + 'px';
+    piece.style.height = (Math.random() * 8 + 5) + 'px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ===== INIT =====
+renderAll();
+</script>
+
+</body>
+</html>
