@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pavel — English Lessons</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f5efe6;
+    min-height: 100vh;
+    color: #3a2e26;
+    padding: 40px 16px 60px;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #5a4a3e;
+    font-size: clamp(26px, 6vw, 34px);
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  p.subtitle {
+    text-align: center;
+    color: #8a7a6a;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  a.lesson {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 20px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: #3a2e26;
+    box-shadow: 0 2px 10px rgba(160,113,79,0.08);
+    transition: all 0.2s;
+  }
+
+  a.lesson:hover, a.lesson:focus-visible {
+    border-color: #a0714f;
+    outline: none;
+  }
+
+  .date {
+    flex: none;
+    min-width: 64px;
+    text-align: center;
+    background: #f0e6d8;
+    border-radius: 14px;
+    padding: 8px 10px;
+    font-weight: 800;
+    color: #a0714f;
+    line-height: 1.1;
+  }
+
+  .date .day { display: block; font-size: 22px; }
+  .date .month { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .t b { display: block; font-size: 18px; color: #5a4a3e; }
+  .t span { color: #8a7a6a; font-weight: 600; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📚 Pavel</h1>
+  <p class="subtitle">Уроки английского — по датам</p>
+
+  <!-- LESSONS: add new lessons above this line, newest first -->
+  <a class="lesson" href="lesson-2026-11-20.html">
+    <span class="date"><span class="day">20</span><span class="month">ноя</span></span>
+    <span class="t"><b>English Vocabulary Trainer</b><span>Слова, карточки, тренировка на перевод, предложения</span></span>
+  </a>
+</div>
+</body>
+</html>
