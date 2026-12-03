@@ -184,6 +184,31 @@
 
   .speak-icon:hover { opacity: 1; }
 
+  .word-bulbs {
+    display: flex;
+    gap: 4px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .word-bulb {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e3d6c7;
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+
+  .word-bulb.lit {
+    background: #a0714f;
+    box-shadow: 0 0 4px rgba(160,113,79,0.6);
+  }
+
+  .word-card.mastered {
+    border: 2px solid #a0714f;
+  }
+
   /* Single-card flashcard mode — a small card, not a full-width strip */
   .single-card-section {
     margin-top: 28px;
@@ -680,7 +705,7 @@
       <div class="card-title"><div class="card-number">1</div>Новые слова</div>
       <div class="card-badge" id="ex1-badge">11 слов</div>
     </div>
-    <div class="card-subtitle">Сначала — все слова плиткой. Нажми на карточку, чтобы увидеть перевод, 🔊 — послушать произношение.</div>
+    <div class="card-subtitle">Сначала — все слова плиткой. Нажми на карточку, чтобы увидеть перевод, 🔊 — послушать произношение. Точки под словом загораются коричневым за каждый правильный ответ в упражнениях ниже — когда загорятся все, слово выучено.</div>
     <div class="word-grid" id="word-grid"></div>
 
     <div class="single-card-section">
@@ -781,17 +806,17 @@
 <script>
 // ===== VOCABULARY =====
 const words = [
-  { en: "confident",            ru: "уверенный (в себе)" },
-  { en: "resort",               ru: "курорт" },
-  { en: "convenient",           ru: "удобный" },
-  { en: "modern conveniences",  ru: "современные удобства" },
-  { en: "from scratch",         ru: "с нуля" },
-  { en: "tiring",               ru: "утомительный" },
-  { en: "to have an intention", ru: "иметь намерение" },
-  { en: "to intend",            ru: "намереваться, собираться" },
-  { en: "belongings",           ru: "вещи, пожитки" },
-  { en: "rude",                 ru: "грубый" },
-  { en: "over there",           ru: "вон там" }
+  { id: "confident",     en: "confident",            ru: "уверенный (в себе)" },
+  { id: "resort",        en: "resort",                ru: "курорт" },
+  { id: "convenient",    en: "convenient",            ru: "удобный" },
+  { id: "conveniences",  en: "modern conveniences",   ru: "современные удобства" },
+  { id: "scratch",       en: "from scratch",          ru: "с нуля" },
+  { id: "tiring",        en: "tiring",                ru: "утомительный" },
+  { id: "haveintention", en: "to have an intention",  ru: "иметь намерение" },
+  { id: "intend",        en: "to intend",             ru: "намереваться, собираться" },
+  { id: "belongings",    en: "belongings",            ru: "вещи, пожитки" },
+  { id: "rude",          en: "rude",                  ru: "грубый" },
+  { id: "overthere",     en: "over there",             ru: "вон там" }
 ];
 
 // Single words only (used for the unscramble exercise — phrases with spaces are skipped)
@@ -799,17 +824,17 @@ const unscrambleWords = words.filter(w => !w.en.includes(' '));
 
 // Insert into sentences
 const fillSentences = [
-  { sentence: "She sounded very ___ during the interview, answering every question calmly.", answer: "confident", options: ["confident", "rude", "tiring", "convenient"] },
-  { sentence: "We spent our holiday at a quiet seaside ___ in Turkey.", answer: "resort", options: ["resort", "belongings", "from scratch", "over there"] },
-  { sentence: "It's really ___ to have a supermarket right next to the house.", answer: "convenient", options: ["convenient", "rude", "tiring", "from scratch"] },
-  { sentence: "The new flat has all the ___ — a dishwasher, air conditioning, fast Wi-Fi.", answer: "modern conveniences", options: ["modern conveniences", "belongings", "resort", "to intend"] },
-  { sentence: "After the fire, they had to rebuild their business ___.", answer: "from scratch", options: ["from scratch", "over there", "rude", "confident"] },
-  { sentence: "Driving six hours without a break was absolutely ___.", answer: "tiring", options: ["tiring", "convenient", "rude", "resort"] },
-  { sentence: "He never really had any ___ of paying the money back.", answer: "intention", options: ["intention", "belongings", "scratch", "resort"] },
-  { sentence: "I ___ to finish the report today, but I'm not sure I'll have time.", answer: "intend", options: ["intend", "confident", "rude", "convenient"] },
-  { sentence: "It was very ___ of him to interrupt the teacher like that.", answer: "rude", options: ["rude", "convenient", "tiring", "confident"] },
-  { sentence: "Please put your bags ___, next to the door.", answer: "over there", options: ["over there", "from scratch", "belongings", "resort"] },
-  { sentence: "Don't forget to take all your ___ before you leave the train.", answer: "belongings", options: ["belongings", "intention", "from scratch", "resort"] }
+  { wordId: "confident",     sentence: "She sounded very ___ during the interview, answering every question calmly.", answer: "confident", options: ["confident", "rude", "tiring", "convenient"] },
+  { wordId: "resort",        sentence: "We spent our holiday at a quiet seaside ___ in Turkey.", answer: "resort", options: ["resort", "belongings", "from scratch", "over there"] },
+  { wordId: "convenient",    sentence: "It's really ___ to have a supermarket right next to the house.", answer: "convenient", options: ["convenient", "rude", "tiring", "from scratch"] },
+  { wordId: "conveniences",  sentence: "The new flat has all the ___ — a dishwasher, air conditioning, fast Wi-Fi.", answer: "modern conveniences", options: ["modern conveniences", "belongings", "resort", "to intend"] },
+  { wordId: "scratch",       sentence: "After the fire, they had to rebuild their business ___.", answer: "from scratch", options: ["from scratch", "over there", "rude", "confident"] },
+  { wordId: "tiring",        sentence: "Driving six hours without a break was absolutely ___.", answer: "tiring", options: ["tiring", "convenient", "rude", "resort"] },
+  { wordId: "haveintention", sentence: "He never really had any ___ of paying the money back.", answer: "intention", options: ["intention", "belongings", "scratch", "resort"] },
+  { wordId: "intend",        sentence: "I ___ to finish the report today, but I'm not sure I'll have time.", answer: "intend", options: ["intend", "confident", "rude", "convenient"] },
+  { wordId: "rude",          sentence: "It was very ___ of him to interrupt the teacher like that.", answer: "rude", options: ["rude", "convenient", "tiring", "confident"] },
+  { wordId: "overthere",     sentence: "Please put your bags ___, next to the door.", answer: "over there", options: ["over there", "from scratch", "belongings", "resort"] },
+  { wordId: "belongings",    sentence: "Don't forget to take all your ___ before you leave the train.", answer: "belongings", options: ["belongings", "intention", "from scratch", "resort"] }
 ];
 
 // Insert into text by meaning (cloze paragraph)
@@ -831,20 +856,24 @@ const clozeAnswers = [
   "resort", "convenient", "modern conveniences", "from scratch", "tiring",
   "confident", "rude", "over there", "belongings", "have an intention", "intend"
 ];
+const clozeWordIds = [
+  "resort", "convenient", "conveniences", "scratch", "tiring",
+  "confident", "rude", "overthere", "belongings", "haveintention", "intend"
+];
 
 // Write exercise (ru -> en), with accepted alternative spellings
 const writeItems = [
-  { ru: "уверенный (в себе)", accept: ["confident"] },
-  { ru: "курорт", accept: ["resort"] },
-  { ru: "удобный", accept: ["convenient"] },
-  { ru: "современные удобства", accept: ["modern conveniences", "modern convenience"] },
-  { ru: "с нуля", accept: ["from scratch"] },
-  { ru: "утомительный", accept: ["tiring"] },
-  { ru: "иметь намерение", accept: ["have an intention", "to have an intention", "have the intention"] },
-  { ru: "намереваться, собираться", accept: ["intend", "to intend"] },
-  { ru: "вещи, пожитки", accept: ["belongings"] },
-  { ru: "грубый", accept: ["rude"] },
-  { ru: "вон там", accept: ["over there"] }
+  { id: "confident",     ru: "уверенный (в себе)", accept: ["confident"] },
+  { id: "resort",        ru: "курорт", accept: ["resort"] },
+  { id: "convenient",    ru: "удобный", accept: ["convenient"] },
+  { id: "conveniences",  ru: "современные удобства", accept: ["modern conveniences", "modern convenience"] },
+  { id: "scratch",       ru: "с нуля", accept: ["from scratch"] },
+  { id: "tiring",        ru: "утомительный", accept: ["tiring"] },
+  { id: "haveintention", ru: "иметь намерение", accept: ["have an intention", "to have an intention", "have the intention"] },
+  { id: "intend",        ru: "намереваться, собираться", accept: ["intend", "to intend"] },
+  { id: "belongings",    ru: "вещи, пожитки", accept: ["belongings"] },
+  { id: "rude",          ru: "грубый", accept: ["rude"] },
+  { id: "overthere",     ru: "вон там", accept: ["over there"] }
 ];
 
 // ===== STATE =====
@@ -876,6 +905,42 @@ function norm(s) {
   return s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^to\s+/, '');
 }
 
+// ===== Per-word tracker (lights up in the tile grid as each word is answered correctly) =====
+let wordStats = {};
+
+function computeWordStats() {
+  wordStats = {};
+  words.forEach(w => { wordStats[w.id] = { correct: 0, total: 0 }; });
+
+  // Every word is tested in: match, translate (en->ru), ru->en, write
+  words.forEach(w => { wordStats[w.id].total += 4; });
+  // Plus one sentence each
+  fillSentences.forEach(item => { if (wordStats[item.wordId]) wordStats[item.wordId].total += 1; });
+  // Plus one cloze blank each
+  clozeWordIds.forEach(id => { if (wordStats[id]) wordStats[id].total += 1; });
+  // Plus unscramble, only for single-word items
+  unscrambleWords.forEach(w => { if (wordStats[w.id]) wordStats[w.id].total += 1; });
+}
+
+function updateWordProgress(id, isCorrect) {
+  if (!id || !wordStats[id]) return;
+  if (isCorrect) {
+    wordStats[id].correct = Math.min(wordStats[id].correct + 1, wordStats[id].total);
+  }
+  renderWordBulbs(id);
+}
+
+function renderWordBulbs(id) {
+  const bulbsEl = document.getElementById(`bulbs-${id}`);
+  const tileEl = document.getElementById(`tile-${id}`);
+  if (!bulbsEl) return;
+  const stats = wordStats[id];
+  bulbsEl.querySelectorAll('.word-bulb').forEach((dot, i) => {
+    dot.classList.toggle('lit', i < stats.correct);
+  });
+  if (tileEl) tileEl.classList.toggle('mastered', stats.correct >= stats.total && stats.total > 0);
+}
+
 function updateProgress() {
   const pct = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
   document.getElementById('tracker-percent').textContent = pct + '%';
@@ -898,16 +963,21 @@ function renderWordGrid() {
   words.forEach(word => {
     const card = document.createElement('div');
     card.className = 'word-card';
+    card.id = `tile-${word.id}`;
+    const total = wordStats[word.id] ? wordStats[word.id].total : 0;
+    const bulbsHtml = Array.from({ length: total }).map(() => '<span class="word-bulb"></span>').join('');
     card.innerHTML = `
       <span class="speak-icon" onclick="event.stopPropagation(); speak('${word.en.replace(/'/g, "\\'")}')">🔊</span>
       <div class="word-card-text">${word.en}</div>
       <div class="word-card-translation hidden">${word.ru}</div>
+      <div class="word-bulbs" id="bulbs-${word.id}">${bulbsHtml}</div>
     `;
     card.addEventListener('click', () => {
       card.querySelector('.word-card-translation').classList.toggle('hidden');
       card.classList.toggle('flipped');
     });
     grid.appendChild(card);
+    renderWordBulbs(word.id);
   });
 }
 
@@ -963,8 +1033,8 @@ function renderMatch() {
   matchedCount = 0;
 
   const shuffledWords = shuffle([...words]);
-  const enItems = shuffledWords.map(w => ({ text: w.en, type: 'en', id: w.en }));
-  const ruItems = shuffle(shuffledWords).map(w => ({ text: w.ru, type: 'ru', id: w.en }));
+  const enItems = shuffledWords.map(w => ({ text: w.en, type: 'en', id: w.id }));
+  const ruItems = shuffle(shuffledWords).map(w => ({ text: w.ru, type: 'ru', id: w.id }));
   const allItems = shuffle([...enItems, ...ruItems]);
 
   allItems.forEach(item => {
@@ -1006,6 +1076,7 @@ function selectMatch(el) {
     totalScore++;
     totalQuestions++;
     updateProgress();
+    updateWordProgress(el.dataset.id, true);
     matchSelected = null;
 
     if (matchedCount === words.length) {
@@ -1058,6 +1129,7 @@ function renderTranslate() {
         if (btn.dataset.correct === 'true') {
           btn.classList.add('correct');
           totalScore++;
+          updateWordProgress(word.id, true);
         } else {
           btn.classList.add('wrong');
           item.querySelectorAll('.quiz-option').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
@@ -1104,6 +1176,7 @@ function renderRuEn() {
         if (btn.dataset.correct === 'true') {
           btn.classList.add('correct');
           totalScore++;
+          updateWordProgress(word.id, true);
         } else {
           btn.classList.add('wrong');
           item.querySelectorAll('.quiz-option').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
@@ -1152,6 +1225,7 @@ function renderSentences() {
           blank.style.color = '#5a8a5a';
           blank.style.borderColor = '#7ab87a';
           totalScore++;
+          updateWordProgress(item.wordId, true);
         } else {
           btn.classList.add('wrong');
           allBtns.forEach(b => { if (b.dataset.val === item.answer) b.classList.add('correct'); });
@@ -1195,8 +1269,13 @@ function renderCloze() {
     clozeAnswers.forEach((answer, i) => {
       const sel = document.getElementById(`cloze-${i}`);
       sel.disabled = true;
-      if (sel.value === answer) { sel.classList.add('correct'); correctCount++; }
-      else { sel.classList.add('wrong'); }
+      if (sel.value === answer) {
+        sel.classList.add('correct');
+        correctCount++;
+        updateWordProgress(clozeWordIds[i], true);
+      } else {
+        sel.classList.add('wrong');
+      }
     });
     totalQuestions += clozeAnswers.length;
     totalScore += correctCount;
@@ -1261,6 +1340,7 @@ function renderUnscramble() {
           if (guess === target.toLowerCase()) {
             targetEl.classList.add('correct');
             totalScore++;
+            updateWordProgress(word.id, true);
           } else {
             targetEl.classList.add('wrong');
           }
@@ -1306,6 +1386,7 @@ function renderWrite() {
       if (ok) {
         input.classList.add('correct');
         totalScore++;
+        updateWordProgress(item.id, true);
       } else {
         input.classList.add('wrong');
         answerSpan.textContent = '→ ' + item.accept[0];
@@ -1347,6 +1428,7 @@ function showResults() {
 function restartAll() {
   totalScore = 0;
   totalQuestions = 0;
+  computeWordStats();
   updateProgress();
   sectionIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
   document.getElementById('results').classList.add('hidden');
@@ -1396,6 +1478,7 @@ expectedTotal = words.length /* match */
   + writeItems.length;
 
 document.getElementById('ex1-badge').textContent = `${words.length} слов`;
+computeWordStats();
 initSingleCards();
 renderAll();
 </script>
