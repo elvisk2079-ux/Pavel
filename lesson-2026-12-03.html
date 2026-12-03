@@ -23,35 +23,53 @@
     padding: 20px;
   }
 
-  /* Progress */
-  .progress-wrap {
+  /* Result tracker (top of page) */
+  .tracker-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(160,113,79,0.08);
+  }
+
+  .tracker-top {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .tracker-label {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #5a4a3e;
+  }
+
+  .tracker-percent {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #a0714f;
   }
 
   .progress-bar-bg {
-    flex: 1;
     height: 10px;
     background: #e8ddd0;
     border-radius: 5px;
     overflow: hidden;
+    margin-bottom: 8px;
   }
 
   .progress-bar-fill {
     height: 100%;
     background: linear-gradient(90deg, #c4956a, #a0714f);
     border-radius: 5px;
-    transition: width 0.5s ease;
+    transition: width 0.4s ease;
   }
 
-  .progress-counter {
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: #5a4a3e;
-    min-width: 60px;
-    text-align: right;
+  .tracker-score {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #8a7a6a;
   }
 
   /* Card */
@@ -76,21 +94,21 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 800;
     color: #3a2e26;
   }
 
   .card-number {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     background: #a0714f;
     color: #fff;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 800;
     flex: none;
   }
@@ -110,22 +128,22 @@
     margin-bottom: 20px;
   }
 
-  /* Exercise 1: Word cards grid (with audio) */
+  /* Word tiles grid */
   .word-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 15px;
   }
 
   .word-card {
     background: #f5ede4;
     border-radius: 16px;
-    padding: 25px 20px;
+    padding: 22px 18px;
     text-align: center;
     cursor: pointer;
     transition: all 0.3s;
     position: relative;
-    min-height: 100px;
+    min-height: 90px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -142,13 +160,13 @@
   }
 
   .word-card-text {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: #3a2e26;
   }
 
   .word-card-translation {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #5a8a5a;
     font-weight: 600;
     margin-top: 5px;
@@ -156,19 +174,17 @@
 
   .speak-icon {
     position: absolute;
-    top: 10px;
-    right: 12px;
-    font-size: 1.3rem;
+    top: 9px;
+    right: 11px;
+    font-size: 1.2rem;
     cursor: pointer;
     opacity: 0.7;
     transition: opacity 0.2s;
   }
 
-  .speak-icon:hover {
-    opacity: 1;
-  }
+  .speak-icon:hover { opacity: 1; }
 
-  /* Single-card flashcard mode */
+  /* Single-card flashcard mode — a small card, not a full-width strip */
   .single-card-section {
     margin-top: 28px;
     padding-top: 24px;
@@ -176,22 +192,24 @@
   }
 
   .single-card-heading {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 800;
     color: #5a4a3e;
     margin-bottom: 14px;
+    text-align: center;
   }
 
   .single-tracker {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
+    gap: 10px;
+    max-width: 260px;
+    margin: 0 auto 16px;
   }
 
   .single-progress-bg {
     flex: 1;
-    height: 8px;
+    height: 7px;
     background: #e8ddd0;
     border-radius: 4px;
     overflow: hidden;
@@ -205,27 +223,29 @@
   }
 
   .single-progress-counter {
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: #5a4a3e;
-    min-width: 54px;
+    min-width: 46px;
     text-align: right;
   }
 
   .single-card {
     position: relative;
     background: #f5ede4;
-    border-radius: 20px;
-    padding: 50px 20px;
+    border-radius: 18px;
+    padding: 34px 16px;
     text-align: center;
     cursor: pointer;
-    min-height: 160px;
+    min-height: 120px;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     transition: background 0.3s;
-    margin-bottom: 18px;
   }
 
   .single-card.flipped {
@@ -233,30 +253,30 @@
   }
 
   .single-card-word {
-    font-size: 1.6rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: #3a2e26;
   }
 
   .single-card-translation {
-    font-size: 1.1rem;
+    font-size: 1rem;
     color: #5a8a5a;
     font-weight: 700;
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
   .single-card-hint {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     color: #a0917f;
-    margin-top: 14px;
+    margin-top: 10px;
     font-weight: 600;
   }
 
   .speak-icon-single {
     position: absolute;
-    top: 14px;
-    right: 16px;
-    font-size: 1.5rem;
+    top: 10px;
+    right: 12px;
+    font-size: 1.3rem;
     cursor: pointer;
     opacity: 0.75;
   }
@@ -265,17 +285,19 @@
 
   .single-card-nav {
     display: flex;
-    gap: 12px;
+    gap: 10px;
+    max-width: 260px;
+    margin: 0 auto;
   }
 
   .single-nav-btn {
     flex: 1;
-    padding: 12px 10px;
+    padding: 10px 8px;
     background: #fff;
     border: 2px solid #e8ddd0;
-    border-radius: 14px;
+    border-radius: 12px;
     font-family: 'Nunito', sans-serif;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: #5a4a3e;
     cursor: pointer;
@@ -293,31 +315,65 @@
     color: #fff;
   }
 
-  .single-nav-btn.primary:hover {
-    background: #8a5f3f;
+  .single-nav-btn.primary:hover { background: #8a5f3f; }
+
+  /* Matching pairs */
+  .match-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
-  /* Quiz (translation choice) */
+  .match-item {
+    padding: 14px 16px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .match-item:hover { background: #f5ede4; }
+  .match-item.selected { border-color: #a0714f; background: #f5ede4; }
+  .match-item.matched {
+    border-color: #7ab87a;
+    background: #e8f5e9;
+    color: #5a8a5a;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .match-item.wrong {
+    border-color: #d97a7a;
+    background: #fde8e8;
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Quiz (translation choice, both directions) */
   .quiz-item {
     margin-bottom: 25px;
     padding-bottom: 20px;
     border-bottom: 1px dashed #e8ddd0;
   }
 
-  .quiz-item:last-child {
-    border-bottom: none;
-  }
+  .quiz-item:last-child { border-bottom: none; }
 
   .quiz-question {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 800;
     margin-bottom: 12px;
     color: #3a2e26;
   }
 
-  .quiz-question .q-num {
-    color: #a0714f;
-  }
+  .quiz-question .q-num { color: #a0714f; }
 
   .quiz-options {
     display: flex;
@@ -343,21 +399,9 @@
     border-color: #c4956a;
   }
 
-  .quiz-option.correct {
-    background: #e8f5e9;
-    border-color: #7ab87a;
-    color: #5a8a5a;
-  }
-
-  .quiz-option.wrong {
-    background: #fde8e8;
-    border-color: #d97a7a;
-    color: #c45a5a;
-  }
-
-  .quiz-option.disabled {
-    cursor: default;
-  }
+  .quiz-option.correct { background: #e8f5e9; border-color: #7ab87a; color: #5a8a5a; }
+  .quiz-option.wrong { background: #fde8e8; border-color: #d97a7a; color: #c45a5a; }
+  .quiz-option.disabled { cursor: default; }
 
   /* Fill in blank (insert into sentences) */
   .fill-item {
@@ -369,7 +413,7 @@
   .fill-item:last-child { border-bottom: none; }
 
   .fill-sentence {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 700;
     line-height: 1.8;
     margin-bottom: 12px;
@@ -405,27 +449,14 @@
     color: #3a2e26;
   }
 
-  .fill-option:hover:not(.disabled) {
-    background: #f5ede4;
-  }
-
-  .fill-option.correct {
-    background: #e8f5e9;
-    border-color: #7ab87a;
-    color: #5a8a5a;
-  }
-
-  .fill-option.wrong {
-    background: #fde8e8;
-    border-color: #d97a7a;
-    color: #c45a5a;
-  }
-
+  .fill-option:hover:not(.disabled) { background: #f5ede4; }
+  .fill-option.correct { background: #e8f5e9; border-color: #7ab87a; color: #5a8a5a; }
+  .fill-option.wrong { background: #fde8e8; border-color: #d97a7a; color: #c45a5a; }
   .fill-option.disabled { cursor: default; }
 
   /* Cloze text (insert into text by meaning) */
   .cloze-text {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 2.1;
     color: #3a2e26;
   }
@@ -433,7 +464,7 @@
   .cloze-select {
     font-family: 'Nunito', sans-serif;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: #a0714f;
     background: #f5ede4;
     border: 2px solid #e8ddd0;
@@ -462,6 +493,86 @@
   .check-btn:hover { background: #8a5f3f; }
   .check-btn:disabled { opacity: 0.5; cursor: default; }
 
+  /* Unscramble */
+  .unscramble-item {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .unscramble-item:last-child { border-bottom: none; }
+
+  .unscramble-ru {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #3a2e26;
+  }
+
+  .unscramble-target {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    min-height: 40px;
+  }
+
+  .unscramble-slot {
+    width: 34px;
+    height: 40px;
+    border-bottom: 3px solid #a0714f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #3a2e26;
+  }
+
+  .unscramble-target.correct .unscramble-slot { border-color: #7ab87a; color: #5a8a5a; }
+  .unscramble-target.wrong .unscramble-slot { border-color: #d97a7a; color: #c45a5a; }
+
+  .unscramble-letters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .letter-tile {
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: #3a2e26;
+    transition: all 0.2s;
+  }
+
+  .letter-tile:hover:not(.used) { background: #f5ede4; border-color: #c4956a; }
+  .letter-tile.used { opacity: 0.25; cursor: default; pointer-events: none; }
+
+  .mini-btn {
+    padding: 7px 16px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #7a6a5e;
+    cursor: pointer;
+  }
+
+  .mini-btn:hover { background: #f5ede4; }
+
   /* Write exercise */
   .write-item {
     display: flex;
@@ -478,7 +589,7 @@
   .write-ru {
     flex: none;
     min-width: 220px;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: #3a2e26;
   }
@@ -494,27 +605,19 @@
     color: #3a2e26;
   }
 
-  .write-input:focus {
-    outline: none;
-    border-color: #a0714f;
-  }
-
+  .write-input:focus { outline: none; border-color: #a0714f; }
   .write-input.correct { border-color: #7ab87a; background: #e8f5e9; }
   .write-input.wrong { border-color: #d97a7a; background: #fde8e8; }
 
   .write-answer {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: #5a8a5a;
     min-width: 90px;
   }
 
   /* Results */
-  .results-screen {
-    text-align: center;
-    padding: 40px 20px;
-  }
-
+  .results-screen { text-align: center; padding: 40px 20px; }
   .results-emoji { font-size: 4rem; margin-bottom: 15px; }
   .results-title { font-size: 2rem; font-weight: 800; margin-bottom: 10px; color: #a0714f; }
   .results-score { font-size: 1.1rem; color: #7a6a5e; margin-bottom: 30px; }
@@ -532,10 +635,7 @@
     transition: all 0.3s;
   }
 
-  .restart-btn:hover {
-    background: #8a5f3f;
-    transform: translateY(-2px);
-  }
+  .restart-btn:hover { background: #8a5f3f; transform: translateY(-2px); }
 
   .hidden { display: none !important; }
 
@@ -554,6 +654,7 @@
 
   @media (max-width: 600px) {
     .word-grid { grid-template-columns: repeat(2, 1fr); }
+    .match-columns { grid-template-columns: 1fr; }
     .card { padding: 20px; }
     .write-item { flex-direction: column; align-items: stretch; }
     .write-ru { min-width: 0; }
@@ -563,21 +664,20 @@
 <body>
 
 <div class="container">
-  <!-- Progress -->
-  <div class="progress-wrap">
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+  <!-- Result tracker -->
+  <div class="tracker-card">
+    <div class="tracker-top">
+      <div class="tracker-label">📊 Результат</div>
+      <div class="tracker-percent" id="tracker-percent">0%</div>
     </div>
-    <div class="progress-counter" id="progress-counter">0 / 0</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div></div>
+    <div class="tracker-score" id="tracker-score">Верно: 0 из 0</div>
   </div>
 
   <!-- EXERCISE 1: Word cards (with audio) -->
   <div class="card" id="ex1">
     <div class="card-header">
-      <div class="card-title">
-        <div class="card-number">1</div>
-        Новые слова
-      </div>
+      <div class="card-title"><div class="card-number">1</div>Новые слова</div>
       <div class="card-badge" id="ex1-badge">11 слов</div>
     </div>
     <div class="card-subtitle">Сначала — все слова плиткой. Нажми на карточку, чтобы увидеть перевод, 🔊 — послушать произношение.</div>
@@ -602,53 +702,68 @@
     </div>
   </div>
 
-  <!-- EXERCISE 2: Translation choice -->
-  <div class="card" id="ex2">
+  <!-- EXERCISE 2: Matching pairs -->
+  <div class="card" id="ex-match">
     <div class="card-header">
-      <div class="card-title">
-        <div class="card-number">2</div>
-        Перевод
-      </div>
+      <div class="card-title"><div class="card-number">2</div>Соедини пары</div>
+    </div>
+    <div class="card-subtitle">Нажми на английское слово, потом на его перевод.</div>
+    <div class="match-columns" id="match-columns"></div>
+  </div>
+
+  <!-- EXERCISE 3: Translation EN -> RU -->
+  <div class="card" id="ex-translate">
+    <div class="card-header">
+      <div class="card-title"><div class="card-number">3</div>Перевод</div>
     </div>
     <div class="card-subtitle">Выбери правильный перевод для каждого слова.</div>
     <div id="quiz-translate"></div>
   </div>
 
-  <!-- EXERCISE 3: Insert into sentences -->
-  <div class="card" id="ex3">
+  <!-- EXERCISE 4: Translation RU -> EN -->
+  <div class="card" id="ex-ruen">
     <div class="card-header">
-      <div class="card-title">
-        <div class="card-number">3</div>
-        Вставь слово в предложение
-      </div>
-      <div class="card-badge" id="ex3-badge">0 / 0</div>
+      <div class="card-title"><div class="card-number">4</div>Выбери слово</div>
+    </div>
+    <div class="card-subtitle">Выбери английское слово для каждого перевода.</div>
+    <div id="quiz-ruen"></div>
+  </div>
+
+  <!-- EXERCISE 5: Insert into sentences -->
+  <div class="card" id="ex-sentence">
+    <div class="card-header">
+      <div class="card-title"><div class="card-number">5</div>Вставь слово в предложение</div>
+      <div class="card-badge" id="ex-sentence-badge">0 / 0</div>
     </div>
     <div class="card-subtitle">Выбери слово, которое подходит по смыслу.</div>
     <div id="fill-blanks"></div>
   </div>
 
-  <!-- EXERCISE 4: Insert into text by meaning -->
-  <div class="card" id="ex4">
+  <!-- EXERCISE 6: Insert into text by meaning -->
+  <div class="card" id="ex-cloze">
     <div class="card-header">
-      <div class="card-title">
-        <div class="card-number">4</div>
-        Вставь слова в текст
-      </div>
+      <div class="card-title"><div class="card-number">6</div>Вставь слова в текст</div>
     </div>
-    <div class="card-subtitle">Прочитай текст целиком. В каждом окошке выбери слово, подходящее по смыслу, затем нажми «Проверить».</div>
+    <div class="card-subtitle">Прочитай текст целиком. В каждом окошке выбери слово по смыслу, затем нажми «Проверить».</div>
     <div class="cloze-text" id="cloze-text"></div>
     <button class="check-btn" id="cloze-check">Проверить</button>
   </div>
 
-  <!-- EXERCISE 5: Write the word -->
-  <div class="card" id="ex5">
+  <!-- EXERCISE 7: Unscramble -->
+  <div class="card" id="ex-unscramble">
     <div class="card-header">
-      <div class="card-title">
-        <div class="card-number">5</div>
-        Напиши слово
-      </div>
+      <div class="card-title"><div class="card-number">7</div>Собери слово</div>
     </div>
-    <div class="card-subtitle">По русскому переводу напиши слово или фразу по-английски. Нажми Enter или кнопку, чтобы проверить.</div>
+    <div class="card-subtitle">По переводу собери слово из букв — нажимай буквы по порядку.</div>
+    <div id="unscramble-items"></div>
+  </div>
+
+  <!-- EXERCISE 8: Write the word -->
+  <div class="card" id="ex-write">
+    <div class="card-header">
+      <div class="card-title"><div class="card-number">8</div>Напиши слово</div>
+    </div>
+    <div class="card-subtitle">По русскому переводу напиши слово или фразу по-английски. Нажми Enter, чтобы проверить.</div>
     <div id="write-items"></div>
   </div>
 
@@ -678,6 +793,9 @@ const words = [
   { en: "rude",                 ru: "грубый" },
   { en: "over there",           ru: "вон там" }
 ];
+
+// Single words only (used for the unscramble exercise — phrases with spaces are skipped)
+const unscrambleWords = words.filter(w => !w.en.includes(' '));
 
 // Insert into sentences
 const fillSentences = [
@@ -759,11 +877,12 @@ function norm(s) {
 }
 
 function updateProgress() {
-  const counter = document.getElementById('progress-counter');
+  const pct = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
+  document.getElementById('tracker-percent').textContent = pct + '%';
+  document.getElementById('tracker-score').textContent = `Верно: ${totalScore} из ${totalQuestions}`;
   const fill = document.getElementById('progress-fill');
-  counter.textContent = `${totalScore} / ${totalQuestions}`;
-  const pct = expectedTotal > 0 ? (totalQuestions / expectedTotal) * 100 : 0;
-  fill.style.width = pct + '%';
+  const donePct = expectedTotal > 0 ? (totalQuestions / expectedTotal) * 100 : 0;
+  fill.style.width = donePct + '%';
 }
 
 function checkCompletion() {
@@ -772,8 +891,8 @@ function checkCompletion() {
   }
 }
 
-// ===== EX1: Word cards (audio) =====
-function renderEx1() {
+// ===== EX1a: Word tiles (audio) =====
+function renderWordGrid() {
   const grid = document.getElementById('word-grid');
   grid.innerHTML = '';
   words.forEach(word => {
@@ -833,8 +952,81 @@ function initSingleCards() {
   renderSingleCard();
 }
 
-// ===== EX2: Translation choice (no audio) =====
-function renderEx2() {
+// ===== EX2: Matching pairs (no audio) =====
+let matchSelected = null;
+let matchedCount = 0;
+
+function renderMatch() {
+  const container = document.getElementById('match-columns');
+  container.innerHTML = '';
+  matchSelected = null;
+  matchedCount = 0;
+
+  const shuffledWords = shuffle([...words]);
+  const enItems = shuffledWords.map(w => ({ text: w.en, type: 'en', id: w.en }));
+  const ruItems = shuffle(shuffledWords).map(w => ({ text: w.ru, type: 'ru', id: w.en }));
+  const allItems = shuffle([...enItems, ...ruItems]);
+
+  allItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.text;
+    div.dataset.id = item.id;
+    div.dataset.type = item.type;
+    div.addEventListener('click', () => selectMatch(div));
+    container.appendChild(div);
+  });
+}
+
+function selectMatch(el) {
+  if (el.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+  if (matchSelected === el) {
+    el.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+  if (matchSelected.dataset.type === el.dataset.type) {
+    matchSelected.classList.remove('selected');
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+
+  if (matchSelected.dataset.id === el.dataset.id) {
+    matchSelected.classList.remove('selected');
+    matchSelected.classList.add('matched');
+    el.classList.add('matched');
+    matchedCount++;
+    totalScore++;
+    totalQuestions++;
+    updateProgress();
+    matchSelected = null;
+
+    if (matchedCount === words.length) {
+      setTimeout(() => { launchConfetti(); checkCompletion(); }, 300);
+    }
+  } else {
+    matchSelected.classList.add('wrong');
+    el.classList.add('wrong');
+    totalQuestions++;
+    updateProgress();
+    const ms = matchSelected;
+    setTimeout(() => {
+      ms.classList.remove('selected', 'wrong');
+      el.classList.remove('wrong');
+      matchSelected = null;
+    }, 600);
+  }
+}
+
+// ===== EX3: Translation EN -> RU (no audio) =====
+function renderTranslate() {
   const container = document.getElementById('quiz-translate');
   container.innerHTML = '';
   const list = shuffle([...words]);
@@ -879,12 +1071,58 @@ function renderEx2() {
   });
 }
 
-// ===== EX3: Insert into sentences (no audio) =====
-function renderEx3() {
+// ===== EX4: Translation RU -> EN (no audio) =====
+function renderRuEn() {
+  const container = document.getElementById('quiz-ruen');
+  container.innerHTML = '';
+  const list = shuffle([...words]);
+
+  list.forEach((word, i) => {
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+
+    let options = [word.en];
+    const others = shuffle(words.filter(w => w.en !== word.en));
+    for (const o of others) {
+      if (options.length >= 4) break;
+      if (!options.includes(o.en)) options.push(o.en);
+    }
+    options = shuffle(options);
+
+    item.innerHTML = `
+      <div class="quiz-question"><span class="q-num">${i + 1}.</span> ${word.ru}</div>
+      <div class="quiz-options">
+        ${options.map(o => `<button class="quiz-option" data-correct="${o === word.en}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    item.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        item.querySelectorAll('.quiz-option').forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+        if (btn.dataset.correct === 'true') {
+          btn.classList.add('correct');
+          totalScore++;
+        } else {
+          btn.classList.add('wrong');
+          item.querySelectorAll('.quiz-option').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
+        }
+        updateProgress();
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(item);
+  });
+}
+
+// ===== EX5: Insert into sentences (no audio) =====
+function renderSentences() {
   const container = document.getElementById('fill-blanks');
   container.innerHTML = '';
   const sentences = shuffle([...fillSentences]);
-  document.getElementById('ex3-badge').textContent = `0 / ${sentences.length}`;
+  document.getElementById('ex-sentence-badge').textContent = `0 / ${sentences.length}`;
 
   sentences.forEach((item, i) => {
     const div = document.createElement('div');
@@ -898,6 +1136,7 @@ function renderEx3() {
       </div>
     `;
 
+    let sentenceAnswered = 0;
     div.querySelectorAll('.fill-option').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('disabled')) return;
@@ -920,7 +1159,8 @@ function renderEx3() {
           blank.style.color = '#c45a5a';
         }
         updateProgress();
-        document.getElementById('ex3-badge').textContent = `${totalScore} / ${totalQuestions}`;
+        sentencesAnsweredCount++;
+        document.getElementById('ex-sentence-badge').textContent = `${sentencesAnsweredCount} / ${sentences.length}`;
         checkCompletion();
       });
     });
@@ -928,9 +1168,10 @@ function renderEx3() {
     container.appendChild(div);
   });
 }
+let sentencesAnsweredCount = 0;
 
-// ===== EX4: Insert into text by meaning (cloze, no audio) =====
-function renderEx4() {
+// ===== EX6: Insert into text by meaning (cloze, no audio) =====
+function renderCloze() {
   const container = document.getElementById('cloze-text');
   container.innerHTML = '';
   const pool = shuffle([...clozeAnswers]);
@@ -948,17 +1189,14 @@ function renderEx4() {
 
   const btn = document.getElementById('cloze-check');
   btn.disabled = false;
+  btn.textContent = 'Проверить';
   btn.onclick = () => {
     let correctCount = 0;
     clozeAnswers.forEach((answer, i) => {
       const sel = document.getElementById(`cloze-${i}`);
       sel.disabled = true;
-      if (sel.value === answer) {
-        sel.classList.add('correct');
-        correctCount++;
-      } else {
-        sel.classList.add('wrong');
-      }
+      if (sel.value === answer) { sel.classList.add('correct'); correctCount++; }
+      else { sel.classList.add('wrong'); }
     });
     totalQuestions += clozeAnswers.length;
     totalScore += correctCount;
@@ -968,8 +1206,82 @@ function renderEx4() {
   };
 }
 
-// ===== EX5: Write the word (no audio) =====
-function renderEx5() {
+// ===== EX7: Unscramble (no audio) =====
+let unscrambleAnsweredCount = 0;
+
+function renderUnscramble() {
+  const container = document.getElementById('unscramble-items');
+  container.innerHTML = '';
+  unscrambleAnsweredCount = 0;
+  const list = shuffle([...unscrambleWords]);
+
+  list.forEach((word, i) => {
+    const target = word.en;
+    const letters = shuffle(target.split(''));
+    const built = new Array(target.length).fill(null);
+    const usedTileIdx = new Set();
+
+    const div = document.createElement('div');
+    div.className = 'unscramble-item';
+    div.innerHTML = `
+      <div class="unscramble-ru"><span class="q-num">${i + 1}.</span> ${word.ru}</div>
+      <div class="unscramble-target" id="unscramble-target-${i}"></div>
+      <div class="unscramble-letters" id="unscramble-letters-${i}"></div>
+      <button class="mini-btn" id="unscramble-reset-${i}">↺ Сбросить</button>
+    `;
+    container.appendChild(div);
+
+    const targetEl = div.querySelector(`#unscramble-target-${i}`);
+    const lettersEl = div.querySelector(`#unscramble-letters-${i}`);
+
+    function renderSlots() {
+      targetEl.innerHTML = built.map(ch => `<div class="unscramble-slot">${ch ? ch : ''}</div>`).join('');
+    }
+    renderSlots();
+
+    letters.forEach((ch, li) => {
+      const tile = document.createElement('div');
+      tile.className = 'letter-tile';
+      tile.textContent = ch;
+      tile.addEventListener('click', () => {
+        if (usedTileIdx.has(li) || tile.classList.contains('answered')) return;
+        const emptySlot = built.indexOf(null);
+        if (emptySlot === -1) return;
+        built[emptySlot] = ch;
+        usedTileIdx.add(li);
+        tile.classList.add('used');
+        renderSlots();
+
+        if (!built.includes(null)) {
+          const guess = built.join('').toLowerCase();
+          totalQuestions++;
+          unscrambleAnsweredCount++;
+          lettersEl.querySelectorAll('.letter-tile').forEach(t => t.classList.add('answered'));
+          div.querySelector(`#unscramble-reset-${i}`).classList.add('hidden');
+          if (guess === target.toLowerCase()) {
+            targetEl.classList.add('correct');
+            totalScore++;
+          } else {
+            targetEl.classList.add('wrong');
+          }
+          updateProgress();
+          checkCompletion();
+        }
+      });
+      lettersEl.appendChild(tile);
+    });
+
+    div.querySelector(`#unscramble-reset-${i}`).addEventListener('click', () => {
+      for (let k = 0; k < built.length; k++) built[k] = null;
+      usedTileIdx.clear();
+      lettersEl.querySelectorAll('.letter-tile').forEach(t => t.classList.remove('used'));
+      renderSlots();
+    });
+  });
+}
+
+// ===== EX8: Write the word (no audio) =====
+function renderWrite() {
   const container = document.getElementById('write-items');
   container.innerHTML = '';
   const list = shuffle([...writeItems]);
@@ -1005,14 +1317,15 @@ function renderEx5() {
 
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
     input.addEventListener('blur', () => { if (input.value.trim()) check(); });
-    div.appendChild(document.createElement('br'));
     container.appendChild(div);
   });
 }
 
 // ===== Results =====
+const sectionIds = ['ex1', 'ex-match', 'ex-translate', 'ex-ruen', 'ex-sentence', 'ex-cloze', 'ex-unscramble', 'ex-write'];
+
 function showResults() {
-  ['ex1','ex2','ex3','ex4','ex5'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  sectionIds.forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('results').classList.remove('hidden');
 
   const pct = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
@@ -1035,7 +1348,7 @@ function restartAll() {
   totalScore = 0;
   totalQuestions = 0;
   updateProgress();
-  ['ex1','ex2','ex3','ex4','ex5'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+  sectionIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
   document.getElementById('results').classList.add('hidden');
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1061,16 +1374,27 @@ function launchConfetti() {
 
 // ===== INIT =====
 function renderAll() {
-  renderEx1();
+  renderWordGrid();
   singleIndex = 0;
   renderSingleCard();
-  renderEx2();
-  renderEx3();
-  renderEx4();
-  renderEx5();
+  renderMatch();
+  renderTranslate();
+  renderRuEn();
+  sentencesAnsweredCount = 0;
+  renderSentences();
+  renderCloze();
+  renderUnscramble();
+  renderWrite();
 }
 
-expectedTotal = words.length + fillSentences.length + clozeAnswers.length + writeItems.length;
+expectedTotal = words.length /* match */
+  + words.length /* translate en-ru */
+  + words.length /* translate ru-en */
+  + fillSentences.length
+  + clozeAnswers.length
+  + unscrambleWords.length
+  + writeItems.length;
+
 document.getElementById('ex1-badge').textContent = `${words.length} слов`;
 initSingleCards();
 renderAll();
