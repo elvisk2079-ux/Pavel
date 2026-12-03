@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Vocabulary Trainer — 03.12</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f5efe6;
+    min-height: 100vh;
+    color: #3a2e26;
+    padding-bottom: 40px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 10px;
+    background: #e8ddd0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c4956a, #a0714f);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-counter {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #5a4a3e;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(160,113,79,0.08);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #3a2e26;
+  }
+
+  .card-number {
+    width: 40px;
+    height: 40px;
+    background: #a0714f;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    flex: none;
+  }
+
+  .card-badge {
+    padding: 6px 16px;
+    background: #f5efe6;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #7a6a5e;
+  }
+
+  .card-subtitle {
+    color: #7a6a5e;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  /* Exercise 1: Word cards grid (with audio) */
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+  }
+
+  .word-card {
+    background: #f5ede4;
+    border-radius: 16px;
+    padding: 25px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .word-card:hover {
+    background: #ede3d6;
+    transform: translateY(-2px);
+  }
+
+  .word-card.flipped {
+    background: #e8f5e9;
+  }
+
+  .word-card-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #3a2e26;
+  }
+
+  .word-card-translation {
+    font-size: 0.9rem;
+    color: #5a8a5a;
+    font-weight: 600;
+    margin-top: 5px;
+  }
+
+  .speak-icon {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .speak-icon:hover {
+    opacity: 1;
+  }
+
+  /* Quiz (translation choice) */
+  .quiz-item {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .quiz-item:last-child {
+    border-bottom: none;
+  }
+
+  .quiz-question {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #3a2e26;
+  }
+
+  .quiz-question .q-num {
+    color: #a0714f;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .quiz-option {
+    padding: 10px 18px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #3a2e26;
+  }
+
+  .quiz-option:hover:not(.disabled) {
+    background: #f5ede4;
+    border-color: #c4956a;
+  }
+
+  .quiz-option.correct {
+    background: #e8f5e9;
+    border-color: #7ab87a;
+    color: #5a8a5a;
+  }
+
+  .quiz-option.wrong {
+    background: #fde8e8;
+    border-color: #d97a7a;
+    color: #c45a5a;
+  }
+
+  .quiz-option.disabled {
+    cursor: default;
+  }
+
+  /* Fill in blank (insert into sentences) */
+  .fill-item {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .fill-item:last-child { border-bottom: none; }
+
+  .fill-sentence {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    color: #3a2e26;
+  }
+
+  .fill-blank {
+    display: inline-block;
+    min-width: 120px;
+    border-bottom: 2px solid #a0714f;
+    margin: 0 5px;
+    text-align: center;
+    color: #a0714f;
+    font-weight: 800;
+  }
+
+  .fill-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .fill-option {
+    padding: 10px 18px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #3a2e26;
+  }
+
+  .fill-option:hover:not(.disabled) {
+    background: #f5ede4;
+  }
+
+  .fill-option.correct {
+    background: #e8f5e9;
+    border-color: #7ab87a;
+    color: #5a8a5a;
+  }
+
+  .fill-option.wrong {
+    background: #fde8e8;
+    border-color: #d97a7a;
+    color: #c45a5a;
+  }
+
+  .fill-option.disabled { cursor: default; }
+
+  /* Cloze text (insert into text by meaning) */
+  .cloze-text {
+    font-size: 1.1rem;
+    line-height: 2.1;
+    color: #3a2e26;
+  }
+
+  .cloze-select {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #a0714f;
+    background: #f5ede4;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    padding: 4px 8px;
+    margin: 0 3px;
+  }
+
+  .cloze-select.correct { border-color: #7ab87a; background: #e8f5e9; color: #5a8a5a; }
+  .cloze-select.wrong { border-color: #d97a7a; background: #fde8e8; color: #c45a5a; }
+
+  .check-btn {
+    margin-top: 20px;
+    padding: 12px 30px;
+    background: #a0714f;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .check-btn:hover { background: #8a5f3f; }
+  .check-btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* Write exercise */
+  .write-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px dashed #e8ddd0;
+  }
+
+  .write-item:last-child { border-bottom: none; }
+
+  .write-ru {
+    flex: none;
+    min-width: 220px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #3a2e26;
+  }
+
+  .write-input {
+    flex: 1;
+    min-width: 160px;
+    padding: 10px 14px;
+    border: 2px solid #e8ddd0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: #3a2e26;
+  }
+
+  .write-input:focus {
+    outline: none;
+    border-color: #a0714f;
+  }
+
+  .write-input.correct { border-color: #7ab87a; background: #e8f5e9; }
+  .write-input.wrong { border-color: #d97a7a; background: #fde8e8; }
+
+  .write-answer {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #5a8a5a;
+    min-width: 90px;
+  }
+
+  /* Results */
+  .results-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .results-emoji { font-size: 4rem; margin-bottom: 15px; }
+  .results-title { font-size: 2rem; font-weight: 800; margin-bottom: 10px; color: #a0714f; }
+  .results-score { font-size: 1.1rem; color: #7a6a5e; margin-bottom: 30px; }
+
+  .restart-btn {
+    padding: 14px 40px;
+    background: #a0714f;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .restart-btn:hover {
+    background: #8a5f3f;
+    transform: translateY(-2px);
+  }
+
+  .hidden { display: none !important; }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 9999;
+    animation: confetti-fall linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    to { top: 110vh; transform: rotate(720deg); }
+  }
+
+  @media (max-width: 600px) {
+    .word-grid { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 20px; }
+    .write-item { flex-direction: column; align-items: stretch; }
+    .write-ru { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+    <div class="progress-counter" id="progress-counter">0 / 0</div>
+  </div>
+
+  <!-- EXERCISE 1: Word cards (with audio) -->
+  <div class="card" id="ex1">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">1</div>
+        Новые слова
+      </div>
+      <div class="card-badge" id="ex1-badge">11 слов</div>
+    </div>
+    <div class="card-subtitle">Нажми на карточку — увидишь перевод. 🔊 — послушай произношение. Проговори каждое слово вслух.</div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <!-- EXERCISE 2: Translation choice -->
+  <div class="card" id="ex2">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">2</div>
+        Перевод
+      </div>
+    </div>
+    <div class="card-subtitle">Выбери правильный перевод для каждого слова.</div>
+    <div id="quiz-translate"></div>
+  </div>
+
+  <!-- EXERCISE 3: Insert into sentences -->
+  <div class="card" id="ex3">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">3</div>
+        Вставь слово в предложение
+      </div>
+      <div class="card-badge" id="ex3-badge">0 / 0</div>
+    </div>
+    <div class="card-subtitle">Выбери слово, которое подходит по смыслу.</div>
+    <div id="fill-blanks"></div>
+  </div>
+
+  <!-- EXERCISE 4: Insert into text by meaning -->
+  <div class="card" id="ex4">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">4</div>
+        Вставь слова в текст
+      </div>
+    </div>
+    <div class="card-subtitle">Прочитай текст целиком. В каждом окошке выбери слово, подходящее по смыслу, затем нажми «Проверить».</div>
+    <div class="cloze-text" id="cloze-text"></div>
+    <button class="check-btn" id="cloze-check">Проверить</button>
+  </div>
+
+  <!-- EXERCISE 5: Write the word -->
+  <div class="card" id="ex5">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-number">5</div>
+        Напиши слово
+      </div>
+    </div>
+    <div class="card-subtitle">По русскому переводу напиши слово или фразу по-английски. Нажми Enter или кнопку, чтобы проверить.</div>
+    <div id="write-items"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="results">
+    <div class="results-screen">
+      <div class="results-emoji" id="results-emoji">🎉</div>
+      <div class="results-title" id="results-title">Отлично!</div>
+      <div class="results-score" id="results-score"></div>
+      <button class="restart-btn" onclick="restartAll()">🔄 Пройти ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== VOCABULARY =====
+const words = [
+  { en: "confident",            ru: "уверенный (в себе)" },
+  { en: "resort",               ru: "курорт" },
+  { en: "convenient",           ru: "удобный" },
+  { en: "modern conveniences",  ru: "современные удобства" },
+  { en: "from scratch",         ru: "с нуля" },
+  { en: "tiring",               ru: "утомительный" },
+  { en: "to have an intention", ru: "иметь намерение" },
+  { en: "to intend",            ru: "намереваться, собираться" },
+  { en: "belongings",           ru: "вещи, пожитки" },
+  { en: "rude",                 ru: "грубый" },
+  { en: "over there",           ru: "вон там" }
+];
+
+// Insert into sentences
+const fillSentences = [
+  { sentence: "She sounded very ___ during the interview, answering every question calmly.", answer: "confident", options: ["confident", "rude", "tiring", "convenient"] },
+  { sentence: "We spent our holiday at a quiet seaside ___ in Turkey.", answer: "resort", options: ["resort", "belongings", "from scratch", "over there"] },
+  { sentence: "It's really ___ to have a supermarket right next to the house.", answer: "convenient", options: ["convenient", "rude", "tiring", "from scratch"] },
+  { sentence: "The new flat has all the ___ — a dishwasher, air conditioning, fast Wi-Fi.", answer: "modern conveniences", options: ["modern conveniences", "belongings", "resort", "to intend"] },
+  { sentence: "After the fire, they had to rebuild their business ___.", answer: "from scratch", options: ["from scratch", "over there", "rude", "confident"] },
+  { sentence: "Driving six hours without a break was absolutely ___.", answer: "tiring", options: ["tiring", "convenient", "rude", "resort"] },
+  { sentence: "He never really had any ___ of paying the money back.", answer: "intention", options: ["intention", "belongings", "scratch", "resort"] },
+  { sentence: "I ___ to finish the report today, but I'm not sure I'll have time.", answer: "intend", options: ["intend", "confident", "rude", "convenient"] },
+  { sentence: "It was very ___ of him to interrupt the teacher like that.", answer: "rude", options: ["rude", "convenient", "tiring", "confident"] },
+  { sentence: "Please put your bags ___, next to the door.", answer: "over there", options: ["over there", "from scratch", "belongings", "resort"] },
+  { sentence: "Don't forget to take all your ___ before you leave the train.", answer: "belongings", options: ["belongings", "intention", "from scratch", "resort"] }
+];
+
+// Insert into text by meaning (cloze paragraph)
+const clozeParts = [
+  "Last summer we stayed at a small seaside ",
+  ". The hotel was extremely ",
+  " — everything we needed was close by, and the rooms had all the ",
+  " you could want, like good Wi-Fi and air conditioning. We planned the whole trip ",
+  ", without a travel agency, so organising it ourselves was quite ",
+  ". Still, I felt ",
+  " that everything would go smoothly. At the airport, one man was surprisingly ",
+  " to the staff and refused to wait quietly ",
+  " where everyone else was standing. My wife had to watch our ",
+  " while I checked in. Before the trip we didn't really ",
+  " of visiting the old town, but in the end we decided to ",
+  " to see at least the main square."
+];
+const clozeAnswers = [
+  "resort", "convenient", "modern conveniences", "from scratch", "tiring",
+  "confident", "rude", "over there", "belongings", "have an intention", "intend"
+];
+
+// Write exercise (ru -> en), with accepted alternative spellings
+const writeItems = [
+  { ru: "уверенный (в себе)", accept: ["confident"] },
+  { ru: "курорт", accept: ["resort"] },
+  { ru: "удобный", accept: ["convenient"] },
+  { ru: "современные удобства", accept: ["modern conveniences", "modern convenience"] },
+  { ru: "с нуля", accept: ["from scratch"] },
+  { ru: "утомительный", accept: ["tiring"] },
+  { ru: "иметь намерение", accept: ["have an intention", "to have an intention", "have the intention"] },
+  { ru: "намереваться, собираться", accept: ["intend", "to intend"] },
+  { ru: "вещи, пожитки", accept: ["belongings"] },
+  { ru: "грубый", accept: ["rude"] },
+  { ru: "вон там", accept: ["over there"] }
+];
+
+// ===== STATE =====
+let totalScore = 0;
+let totalQuestions = 0;
+let expectedTotal = 0;
+
+// ===== UTILS =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function norm(s) {
+  return s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^to\s+/, '');
+}
+
+function updateProgress() {
+  const counter = document.getElementById('progress-counter');
+  const fill = document.getElementById('progress-fill');
+  counter.textContent = `${totalScore} / ${totalQuestions}`;
+  const pct = expectedTotal > 0 ? (totalQuestions / expectedTotal) * 100 : 0;
+  fill.style.width = pct + '%';
+}
+
+function checkCompletion() {
+  if (totalQuestions >= expectedTotal) {
+    setTimeout(() => showResults(), 400);
+  }
+}
+
+// ===== EX1: Word cards (audio) =====
+function renderEx1() {
+  const grid = document.getElementById('word-grid');
+  grid.innerHTML = '';
+  words.forEach(word => {
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.innerHTML = `
+      <span class="speak-icon" onclick="event.stopPropagation(); speak('${word.en.replace(/'/g, "\\'")}')">🔊</span>
+      <div class="word-card-text">${word.en}</div>
+      <div class="word-card-translation hidden">${word.ru}</div>
+    `;
+    card.addEventListener('click', () => {
+      card.querySelector('.word-card-translation').classList.toggle('hidden');
+      card.classList.toggle('flipped');
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ===== EX2: Translation choice (no audio) =====
+function renderEx2() {
+  const container = document.getElementById('quiz-translate');
+  container.innerHTML = '';
+  const list = shuffle([...words]);
+
+  list.forEach((word, i) => {
+    const item = document.createElement('div');
+    item.className = 'quiz-item';
+
+    let options = [word.ru];
+    const others = shuffle(words.filter(w => w.en !== word.en));
+    for (const o of others) {
+      if (options.length >= 4) break;
+      if (!options.includes(o.ru)) options.push(o.ru);
+    }
+    options = shuffle(options);
+
+    item.innerHTML = `
+      <div class="quiz-question"><span class="q-num">${i + 1}.</span> ${word.en}</div>
+      <div class="quiz-options">
+        ${options.map(o => `<button class="quiz-option" data-correct="${o === word.ru}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    item.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        item.querySelectorAll('.quiz-option').forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+        if (btn.dataset.correct === 'true') {
+          btn.classList.add('correct');
+          totalScore++;
+        } else {
+          btn.classList.add('wrong');
+          item.querySelectorAll('.quiz-option').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('correct'); });
+        }
+        updateProgress();
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(item);
+  });
+}
+
+// ===== EX3: Insert into sentences (no audio) =====
+function renderEx3() {
+  const container = document.getElementById('fill-blanks');
+  container.innerHTML = '';
+  const sentences = shuffle([...fillSentences]);
+  document.getElementById('ex3-badge').textContent = `0 / ${sentences.length}`;
+
+  sentences.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'fill-item';
+    const options = shuffle([...item.options]);
+
+    div.innerHTML = `
+      <div class="fill-sentence"><span class="q-num">${i + 1}.</span> ${item.sentence.replace('___', '<span class="fill-blank" id="fill-blank-' + i + '">___</span>')}</div>
+      <div class="fill-options">
+        ${options.map(o => `<button class="fill-option" data-val="${o}" data-idx="${i}">${o}</button>`).join('')}
+      </div>
+    `;
+
+    div.querySelectorAll('.fill-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('disabled')) return;
+        const idx = parseInt(btn.dataset.idx);
+        const allBtns = div.querySelectorAll('.fill-option');
+        allBtns.forEach(b => b.classList.add('disabled'));
+        totalQuestions++;
+        const blank = document.getElementById(`fill-blank-${idx}`);
+
+        if (btn.dataset.val === item.answer) {
+          btn.classList.add('correct');
+          blank.textContent = item.answer;
+          blank.style.color = '#5a8a5a';
+          blank.style.borderColor = '#7ab87a';
+          totalScore++;
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach(b => { if (b.dataset.val === item.answer) b.classList.add('correct'); });
+          blank.textContent = item.answer;
+          blank.style.color = '#c45a5a';
+        }
+        updateProgress();
+        document.getElementById('ex3-badge').textContent = `${totalScore} / ${totalQuestions}`;
+        checkCompletion();
+      });
+    });
+
+    container.appendChild(div);
+  });
+}
+
+// ===== EX4: Insert into text by meaning (cloze, no audio) =====
+function renderEx4() {
+  const container = document.getElementById('cloze-text');
+  container.innerHTML = '';
+  const pool = shuffle([...clozeAnswers]);
+
+  let html = clozeParts[0];
+  clozeAnswers.forEach((answer, i) => {
+    const options = shuffle([...pool]);
+    html += `<select class="cloze-select" id="cloze-${i}" data-answer="${answer}">
+      <option value="">—</option>
+      ${options.map(o => `<option value="${o}">${o}</option>`).join('')}
+    </select>`;
+    html += clozeParts[i + 1];
+  });
+  container.innerHTML = html;
+
+  const btn = document.getElementById('cloze-check');
+  btn.disabled = false;
+  btn.onclick = () => {
+    let correctCount = 0;
+    clozeAnswers.forEach((answer, i) => {
+      const sel = document.getElementById(`cloze-${i}`);
+      sel.disabled = true;
+      if (sel.value === answer) {
+        sel.classList.add('correct');
+        correctCount++;
+      } else {
+        sel.classList.add('wrong');
+      }
+    });
+    totalQuestions += clozeAnswers.length;
+    totalScore += correctCount;
+    btn.disabled = true;
+    updateProgress();
+    checkCompletion();
+  };
+}
+
+// ===== EX5: Write the word (no audio) =====
+function renderEx5() {
+  const container = document.getElementById('write-items');
+  container.innerHTML = '';
+  const list = shuffle([...writeItems]);
+
+  list.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'write-item';
+    div.innerHTML = `
+      <div class="write-ru"><span class="q-num">${i + 1}.</span> ${item.ru}</div>
+      <input class="write-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="напиши по-английски...">
+      <span class="write-answer hidden"></span>
+    `;
+    const input = div.querySelector('.write-input');
+    const answerSpan = div.querySelector('.write-answer');
+
+    function check() {
+      if (input.disabled) return;
+      input.disabled = true;
+      totalQuestions++;
+      const val = norm(input.value);
+      const ok = item.accept.some(a => norm(a) === val);
+      if (ok) {
+        input.classList.add('correct');
+        totalScore++;
+      } else {
+        input.classList.add('wrong');
+        answerSpan.textContent = '→ ' + item.accept[0];
+        answerSpan.classList.remove('hidden');
+      }
+      updateProgress();
+      checkCompletion();
+    }
+
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+    input.addEventListener('blur', () => { if (input.value.trim()) check(); });
+    div.appendChild(document.createElement('br'));
+    container.appendChild(div);
+  });
+}
+
+// ===== Results =====
+function showResults() {
+  ['ex1','ex2','ex3','ex4','ex5'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('results').classList.remove('hidden');
+
+  const pct = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
+
+  if (pct >= 80) {
+    document.getElementById('results-emoji').textContent = '🎉🏆';
+    document.getElementById('results-title').textContent = 'Превосходно!';
+    launchConfetti();
+  } else if (pct >= 60) {
+    document.getElementById('results-emoji').textContent = '👍';
+    document.getElementById('results-title').textContent = 'Хороший результат!';
+  } else {
+    document.getElementById('results-emoji').textContent = '💪';
+    document.getElementById('results-title').textContent = 'Продолжай тренироваться!';
+  }
+  document.getElementById('results-score').textContent = `Правильно: ${totalScore} из ${totalQuestions} (${pct}%)`;
+}
+
+function restartAll() {
+  totalScore = 0;
+  totalQuestions = 0;
+  updateProgress();
+  ['ex1','ex2','ex3','ex4','ex5'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+  document.getElementById('results').classList.add('hidden');
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== Confetti =====
+function launchConfetti() {
+  const colors = ['#a0714f', '#c4956a', '#7ab87a', '#d97a7a', '#e8c49a', '#8a9a7a'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (Math.random() * 8 + 5) + 'px';
+    piece.style.height = (Math.random() * 8 + 5) + 'px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ===== INIT =====
+function renderAll() {
+  renderEx1();
+  renderEx2();
+  renderEx3();
+  renderEx4();
+  renderEx5();
+}
+
+expectedTotal = words.length + fillSentences.length + clozeAnswers.length + writeItems.length;
+document.getElementById('ex1-badge').textContent = `${words.length} слов`;
+renderAll();
+</script>
+
+</body>
+</html>
