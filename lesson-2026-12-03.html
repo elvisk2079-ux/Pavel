@@ -168,6 +168,135 @@
     opacity: 1;
   }
 
+  /* Single-card flashcard mode */
+  .single-card-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px dashed #e8ddd0;
+  }
+
+  .single-card-heading {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #5a4a3e;
+    margin-bottom: 14px;
+  }
+
+  .single-tracker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .single-progress-bg {
+    flex: 1;
+    height: 8px;
+    background: #e8ddd0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .single-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c4956a, #a0714f);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  .single-progress-counter {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #5a4a3e;
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .single-card {
+    position: relative;
+    background: #f5ede4;
+    border-radius: 20px;
+    padding: 50px 20px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+    margin-bottom: 18px;
+  }
+
+  .single-card.flipped {
+    background: #e8f5e9;
+  }
+
+  .single-card-word {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #3a2e26;
+  }
+
+  .single-card-translation {
+    font-size: 1.1rem;
+    color: #5a8a5a;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .single-card-hint {
+    font-size: 0.85rem;
+    color: #a0917f;
+    margin-top: 14px;
+    font-weight: 600;
+  }
+
+  .speak-icon-single {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.75;
+  }
+
+  .speak-icon-single:hover { opacity: 1; }
+
+  .single-card-nav {
+    display: flex;
+    gap: 12px;
+  }
+
+  .single-nav-btn {
+    flex: 1;
+    padding: 12px 10px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #5a4a3e;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .single-nav-btn:hover {
+    background: #f5ede4;
+    border-color: #c4956a;
+  }
+
+  .single-nav-btn.primary {
+    background: #a0714f;
+    border-color: #a0714f;
+    color: #fff;
+  }
+
+  .single-nav-btn.primary:hover {
+    background: #8a5f3f;
+  }
+
   /* Quiz (translation choice) */
   .quiz-item {
     margin-bottom: 25px;
@@ -451,8 +580,26 @@
       </div>
       <div class="card-badge" id="ex1-badge">11 слов</div>
     </div>
-    <div class="card-subtitle">Нажми на карточку — увидишь перевод. 🔊 — послушай произношение. Проговори каждое слово вслух.</div>
+    <div class="card-subtitle">Сначала — все слова плиткой. Нажми на карточку, чтобы увидеть перевод, 🔊 — послушать произношение.</div>
     <div class="word-grid" id="word-grid"></div>
+
+    <div class="single-card-section">
+      <div class="single-card-heading">Теперь — по одной карточке</div>
+      <div class="single-tracker">
+        <div class="single-progress-bg"><div class="single-progress-fill" id="single-progress-fill" style="width: 0%"></div></div>
+        <div class="single-progress-counter" id="single-progress-counter">1 / 11</div>
+      </div>
+      <div class="single-card" id="single-card">
+        <span class="speak-icon-single" onclick="event.stopPropagation(); speakSingleCurrent()">🔊</span>
+        <div class="single-card-word" id="single-card-word"></div>
+        <div class="single-card-translation hidden" id="single-card-translation"></div>
+        <div class="single-card-hint">Нажми на карточку — перевод</div>
+      </div>
+      <div class="single-card-nav">
+        <button class="single-nav-btn" id="single-prev">← Назад</button>
+        <button class="single-nav-btn primary" id="single-next">Дальше →</button>
+      </div>
+    </div>
   </div>
 
   <!-- EXERCISE 2: Translation choice -->
@@ -643,6 +790,47 @@ function renderEx1() {
     });
     grid.appendChild(card);
   });
+}
+
+// ===== EX1b: Single-card flashcards (with audio) =====
+let singleIndex = 0;
+
+function renderSingleCard() {
+  const card = document.getElementById('single-card');
+  const wordEl = document.getElementById('single-card-word');
+  const transEl = document.getElementById('single-card-translation');
+  const counter = document.getElementById('single-progress-counter');
+  const fill = document.getElementById('single-progress-fill');
+
+  const word = words[singleIndex];
+  wordEl.textContent = word.en;
+  transEl.textContent = word.ru;
+  transEl.classList.add('hidden');
+  card.classList.remove('flipped');
+
+  counter.textContent = `${singleIndex + 1} / ${words.length}`;
+  fill.style.width = (((singleIndex + 1) / words.length) * 100) + '%';
+}
+
+function speakSingleCurrent() {
+  speak(words[singleIndex].en);
+}
+
+function initSingleCards() {
+  const card = document.getElementById('single-card');
+  card.addEventListener('click', () => {
+    document.getElementById('single-card-translation').classList.toggle('hidden');
+    card.classList.toggle('flipped');
+  });
+  document.getElementById('single-next').addEventListener('click', () => {
+    singleIndex = (singleIndex + 1) % words.length;
+    renderSingleCard();
+  });
+  document.getElementById('single-prev').addEventListener('click', () => {
+    singleIndex = (singleIndex - 1 + words.length) % words.length;
+    renderSingleCard();
+  });
+  renderSingleCard();
 }
 
 // ===== EX2: Translation choice (no audio) =====
@@ -874,6 +1062,8 @@ function launchConfetti() {
 // ===== INIT =====
 function renderAll() {
   renderEx1();
+  singleIndex = 0;
+  renderSingleCard();
   renderEx2();
   renderEx3();
   renderEx4();
@@ -882,6 +1072,7 @@ function renderAll() {
 
 expectedTotal = words.length + fillSentences.length + clozeAnswers.length + writeItems.length;
 document.getElementById('ex1-badge').textContent = `${words.length} слов`;
+initSingleCards();
 renderAll();
 </script>
 
