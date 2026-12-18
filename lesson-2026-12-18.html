@@ -23,6 +23,35 @@
     padding: 20px;
   }
 
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 12px 22px;
+    background: #fff;
+    border: 2px solid #e8ddd0;
+    border-radius: 30px;
+    color: #5a4a3e;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tab:hover { background: #f0e6d8; }
+
+  .tab.active {
+    background: #a0714f;
+    border-color: #a0714f;
+    color: #fff;
+  }
+
   /* Result tracker (top of page) */
   .tracker-card {
     background: #fff;
@@ -683,12 +712,20 @@
     .card { padding: 20px; }
     .write-item { flex-direction: column; align-items: stretch; }
     .write-ru { min-width: 0; }
+    .tab { padding: 10px 16px; font-size: 0.85rem; }
   }
 </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-part="1">Часть 1 (1–10)</button>
+    <button class="tab" data-part="2">Часть 2 (11–20)</button>
+    <button class="tab" data-part="all">Все слова</button>
+  </div>
+
   <!-- Result tracker -->
   <div class="tracker-card">
     <div class="tracker-top">
@@ -703,7 +740,7 @@
   <div class="card" id="ex1">
     <div class="card-header">
       <div class="card-title"><div class="card-number">1</div>Новые слова</div>
-      <div class="card-badge" id="ex1-badge">20 слов</div>
+      <div class="card-badge" id="ex1-badge">10 слов</div>
     </div>
     <div class="card-subtitle">Сначала — все слова плиткой. Нажми на карточку, чтобы увидеть перевод, 🔊 — послушать произношение. Точки под словом загораются коричневым за каждый правильный ответ в упражнениях ниже — когда загорятся все, слово выучено.</div>
     <div class="word-grid" id="word-grid"></div>
@@ -712,7 +749,7 @@
       <div class="single-card-heading">Теперь — по одной карточке</div>
       <div class="single-tracker">
         <div class="single-progress-bg"><div class="single-progress-fill" id="single-progress-fill" style="width: 0%"></div></div>
-        <div class="single-progress-counter" id="single-progress-counter">1 / 20</div>
+        <div class="single-progress-counter" id="single-progress-counter">1 / 10</div>
       </div>
       <div class="single-card" id="single-card">
         <span class="speak-icon-single" onclick="event.stopPropagation(); speakSingleCurrent()">🔊</span>
@@ -798,20 +835,20 @@
       <div class="results-emoji" id="results-emoji">🎉</div>
       <div class="results-title" id="results-title">Отлично!</div>
       <div class="results-score" id="results-score"></div>
-      <button class="restart-btn" onclick="restartAll()">🔄 Пройти ещё раз</button>
+      <button class="restart-btn" onclick="restartPart()">🔄 Пройти ещё раз</button>
     </div>
   </div>
 </div>
 
 <script>
-// ===== VOCABULARY =====
+// ===== VOCABULARY (index 0-9 = Часть 1, index 10-19 = Часть 2) =====
 const words = [
   { id: "attitude",      en: "attitude",               ru: "отношение (к чему-л.), позиция" },
   { id: "hernia",        en: "hernia",                 ru: "грыжа" },
   { id: "witty",         en: "witty",                  ru: "остроумный" },
   { id: "peacequiet",    en: "peace and quiet",        ru: "тишина и покой" },
   { id: "hustlebustle",  en: "hustle and bustle",      ru: "суета, суматоха" },
-  { id: "artificial",    en: "artificial",              ru: "искусственный" },
+  { id: "artificial",    en: "artificial",             ru: "искусственный" },
   { id: "genuine",       en: "genuine",                ru: "подлинный, искренний" },
   { id: "leather",       en: "leather",                ru: "кожа (материал)" },
   { id: "lookforwardto", en: "look forward to",        ru: "с нетерпением ждать" },
@@ -828,10 +865,10 @@ const words = [
   { id: "gratefulfor",   en: "to be grateful for",     ru: "быть благодарным за" }
 ];
 
-// Single words only (used for the unscramble exercise — phrases with spaces are skipped)
-const unscrambleWords = words.filter(w => !w.en.includes(' '));
+const group1 = words.slice(0, 10);
+const group2 = words.slice(10, 20);
 
-// Insert into sentences
+// Insert into sentences (all 20, tagged by wordId — filtered per part)
 const fillSentences = [
   { wordId: "attitude",      sentence: "She always has a positive ___ towards difficult situations.", answer: "attitude", options: ["attitude", "witty", "cosy", "genuine"] },
   { wordId: "hernia",        sentence: "After lifting the heavy box the wrong way, the doctor said it looked like a ___.", answer: "hernia", options: ["hernia", "attitude", "leather", "wood"] },
@@ -855,42 +892,80 @@ const fillSentences = [
   { wordId: "gratefulfor",   sentence: "I try ___ the small things every day, not just the big ones.", answer: "to be grateful for", options: ["to be grateful for", "to look forward to", "to get rid of", "to crawl"] }
 ];
 
-// Insert into text by meaning (cloze paragraph)
-const clozeParts = [
-  "Last weekend, after a busy week, I just wanted some ",
-  " away from the city. My neighbour has a really positive ",
-  " towards life, so I invited her to join us at a small ",
-  " cottage in the forest, built entirely from ",
-  ". The house felt wonderfully ",
-  " once we lit the fire. We walked there ",
-  " instead of driving, enjoying the quiet pace after the ",
-  " of the city — though my back was still a bit sore, and the doctor had mentioned something about a possible ",
-  ", so I carried only a light ",
-  " bag instead of heavy suitcases. Along the path, a tortoise was slowly ",
-  " through the grass, and a tall ",
-  " stood covered in frost nearby. Inside, the decorations felt completely ",
-  " — there was even a ",
-  " on the table, which felt out of season but fun. Everything there was ",
-  ", not ",
-  " at all — real wood, real candles, nothing plastic. My friend is a very ",
-  " person and kept us laughing all evening. She told me she wanted to ",
-  " her habit of checking her phone every five minutes, and I said I was really ",
-  " a whole weekend without Wi-Fi. By the end of the trip, I felt such ",
-  " for that quiet time, and I was truly ",
-  " every simple moment of it."
-];
-const clozeAnswers = [
-  "peace and quiet", "attitude", "wooden", "wood", "cosy", "on foot", "hustle and bustle",
-  "hernia", "leather", "crawl", "pine tree", "festive", "pineapple", "genuine", "artificial",
-  "witty", "get rid of", "look forward to", "gratitude", "to be grateful for"
-];
-const clozeWordIds = [
-  "peacequiet", "attitude", "wooden", "wood", "cosy", "onfoot", "hustlebustle",
-  "hernia", "leather", "crawl", "pinetree", "festive", "pineapple", "genuine", "artificial",
-  "witty", "getridof", "lookforwardto", "gratitude", "gratefulfor"
-];
+// Insert into text by meaning — a separate short text per part, plus one long text for "Все слова"
+const clozeDataByPart = {
+  "1": {
+    parts: [
+      "My colleague always keeps a cheerful ",
+      " towards even the most boring tasks at work. Last week, after lifting some heavy boxes awkwardly, the doctor warned her it could turn into a ",
+      " if she wasn't careful — though she stayed surprisingly ",
+      " about it, joking with everyone in the office. By Friday, we were both tired of the noise and traffic, and all we wanted was some ",
+      " far from the ",
+      " of the city centre. We found a small cottage that felt completely ",
+      ", not ",
+      " at all — real ",
+      " armchairs, hand-made furniture, nothing plastic. We're already ",
+      " going back there once the town gets properly ",
+      " for New Year."
+    ],
+    answers: ["attitude", "hernia", "witty", "peace and quiet", "hustle and bustle", "genuine", "artificial", "leather", "look forward to", "festive"],
+    wordIds: ["attitude", "hernia", "witty", "peacequiet", "hustlebustle", "genuine", "artificial", "leather", "lookforwardto", "festive"]
+  },
+  "2": {
+    parts: [
+      "On Sunday we decided to go ",
+      " instead of taking the car, just to enjoy the forest air. The cabin we stayed in felt wonderfully ",
+      " once we lit the fire — built entirely from local ",
+      ", with a simple ",
+      " table that creaked pleasantly. Near the door stood a tall ",
+      ", its branches thick with frost, and oddly there was even a ",
+      " sitting on the windowsill, which felt completely out of place in winter. Along the path, we watched a tiny beetle ",
+      " slowly across a fallen log. I've been trying to ",
+      " my habit of checking my phone every few minutes, and that weekend I finally managed it. By the time we left, I felt such deep ",
+      " for that simple, quiet place, and I promised myself to be ",
+      " moments like that more often."
+    ],
+    answers: ["on foot", "cosy", "wood", "wooden", "pine tree", "pineapple", "crawl", "get rid of", "gratitude", "to be grateful for"],
+    wordIds: ["onfoot", "cosy", "wood", "wooden", "pinetree", "pineapple", "crawl", "getridof", "gratitude", "gratefulfor"]
+  },
+  "all": {
+    parts: [
+      "Last weekend, after a busy week, I just wanted some ",
+      " away from the city. My neighbour has a really positive ",
+      " towards life, so I invited her to join us at a small ",
+      " cottage in the forest, built entirely from ",
+      ". The house felt wonderfully ",
+      " once we lit the fire. We walked there ",
+      " instead of driving, enjoying the quiet pace after the ",
+      " of the city — though my back was still a bit sore, and the doctor had mentioned something about a possible ",
+      ", so I carried only a light ",
+      " bag instead of heavy suitcases. Along the path, a tortoise was slowly ",
+      " through the grass, and a tall ",
+      " stood covered in frost nearby. Inside, the decorations felt completely ",
+      " — there was even a ",
+      " on the table, which felt out of season but fun. Everything there was ",
+      ", not ",
+      " at all — real wood, real candles, nothing plastic. My friend is a very ",
+      " person and kept us laughing all evening. She told me she wanted to ",
+      " her habit of checking her phone every five minutes, and I said I was really ",
+      " a whole weekend without Wi-Fi. By the end of the trip, I felt such ",
+      " for that quiet time, and I was truly ",
+      " every simple moment of it."
+    ],
+    answers: [
+      "peace and quiet", "attitude", "wooden", "wood", "cosy", "on foot", "hustle and bustle",
+      "hernia", "leather", "crawl", "pine tree", "festive", "pineapple", "genuine", "artificial",
+      "witty", "get rid of", "look forward to", "gratitude", "to be grateful for"
+    ],
+    wordIds: [
+      "peacequiet", "attitude", "wooden", "wood", "cosy", "onfoot", "hustlebustle",
+      "hernia", "leather", "crawl", "pinetree", "festive", "pineapple", "genuine", "artificial",
+      "witty", "getridof", "lookforwardto", "gratitude", "gratefulfor"
+    ]
+  }
+};
 
-// Write exercise (ru -> en), with accepted alternative spellings
+// Write exercise (ru -> en), with accepted alternative spellings (all 20, filtered per part)
 const writeItems = [
   { id: "attitude",      ru: "отношение (к чему-л.), позиция",      accept: ["attitude"] },
   { id: "hernia",        ru: "грыжа",                                accept: ["hernia"] },
@@ -915,9 +990,15 @@ const writeItems = [
 ];
 
 // ===== STATE =====
+let currentPart = '1';
 let totalScore = 0;
 let totalQuestions = 0;
 let expectedTotal = 0;
+let sentencesAnsweredCount = 0;
+let wordStats = {};
+let singleIndex = 0;
+let matchSelected = null;
+let matchedCount = 0;
 
 // ===== UTILS =====
 function shuffle(arr) {
@@ -943,21 +1024,48 @@ function norm(s) {
   return s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^to\s+/, '');
 }
 
-// ===== Per-word tracker (lights up in the tile grid as each word is answered correctly) =====
-let wordStats = {};
+function getActiveWords() {
+  if (currentPart === '1') return group1;
+  if (currentPart === '2') return group2;
+  return words;
+}
 
+function getActiveIds() {
+  return getActiveWords().map(w => w.id);
+}
+
+function getActiveFillSentences() {
+  const ids = getActiveIds();
+  return fillSentences.filter(s => ids.includes(s.wordId));
+}
+
+function getActiveWriteItems() {
+  const ids = getActiveIds();
+  return writeItems.filter(w => ids.includes(w.id));
+}
+
+function getActiveUnscrambleWords() {
+  return getActiveWords().filter(w => !w.en.includes(' '));
+}
+
+function getActiveClozeData() {
+  return clozeDataByPart[currentPart];
+}
+
+// ===== Per-word tracker (lights up in the tile grid as each word is answered correctly) =====
 function computeWordStats() {
   wordStats = {};
-  words.forEach(w => { wordStats[w.id] = { correct: 0, total: 0 }; });
+  const activeWords = getActiveWords();
+  activeWords.forEach(w => { wordStats[w.id] = { correct: 0, total: 0 }; });
 
-  // Every word is tested in: match, translate (en->ru), ru->en, write
-  words.forEach(w => { wordStats[w.id].total += 4; });
-  // Plus one sentence each
-  fillSentences.forEach(item => { if (wordStats[item.wordId]) wordStats[item.wordId].total += 1; });
+  // Every active word is tested in: match, translate (en->ru), ru->en, write
+  activeWords.forEach(w => { wordStats[w.id].total += 4; });
+  // Plus one sentence each (if it has one in the active set)
+  getActiveFillSentences().forEach(item => { if (wordStats[item.wordId]) wordStats[item.wordId].total += 1; });
   // Plus one cloze blank each
-  clozeWordIds.forEach(id => { if (wordStats[id]) wordStats[id].total += 1; });
+  getActiveClozeData().wordIds.forEach(id => { if (wordStats[id]) wordStats[id].total += 1; });
   // Plus unscramble, only for single-word items
-  unscrambleWords.forEach(w => { if (wordStats[w.id]) wordStats[w.id].total += 1; });
+  getActiveUnscrambleWords().forEach(w => { if (wordStats[w.id]) wordStats[w.id].total += 1; });
 }
 
 function updateWordProgress(id, isCorrect) {
@@ -998,7 +1106,10 @@ function checkCompletion() {
 function renderWordGrid() {
   const grid = document.getElementById('word-grid');
   grid.innerHTML = '';
-  words.forEach(word => {
+  const activeWords = getActiveWords();
+  document.getElementById('ex1-badge').textContent = `${activeWords.length} слов`;
+
+  activeWords.forEach(word => {
     const card = document.createElement('div');
     card.className = 'word-card';
     card.id = `tile-${word.id}`;
@@ -1020,57 +1131,59 @@ function renderWordGrid() {
 }
 
 // ===== EX1b: Single-card flashcards (with audio) =====
-let singleIndex = 0;
-
 function renderSingleCard() {
+  const activeWords = getActiveWords();
   const card = document.getElementById('single-card');
   const wordEl = document.getElementById('single-card-word');
   const transEl = document.getElementById('single-card-translation');
   const counter = document.getElementById('single-progress-counter');
   const fill = document.getElementById('single-progress-fill');
 
-  const word = words[singleIndex];
+  const word = activeWords[singleIndex];
   wordEl.textContent = word.en;
   transEl.textContent = word.ru;
   transEl.classList.add('hidden');
   card.classList.remove('flipped');
 
-  counter.textContent = `${singleIndex + 1} / ${words.length}`;
-  fill.style.width = (((singleIndex + 1) / words.length) * 100) + '%';
+  counter.textContent = `${singleIndex + 1} / ${activeWords.length}`;
+  fill.style.width = (((singleIndex + 1) / activeWords.length) * 100) + '%';
 }
 
 function speakSingleCurrent() {
-  speak(words[singleIndex].en);
+  speak(getActiveWords()[singleIndex].en);
 }
 
+let singleCardsInitialized = false;
 function initSingleCards() {
+  if (singleCardsInitialized) { renderSingleCard(); return; }
+  singleCardsInitialized = true;
   const card = document.getElementById('single-card');
   card.addEventListener('click', () => {
     document.getElementById('single-card-translation').classList.toggle('hidden');
     card.classList.toggle('flipped');
   });
   document.getElementById('single-next').addEventListener('click', () => {
-    singleIndex = (singleIndex + 1) % words.length;
+    const activeWords = getActiveWords();
+    singleIndex = (singleIndex + 1) % activeWords.length;
     renderSingleCard();
   });
   document.getElementById('single-prev').addEventListener('click', () => {
-    singleIndex = (singleIndex - 1 + words.length) % words.length;
+    const activeWords = getActiveWords();
+    singleIndex = (singleIndex - 1 + activeWords.length) % activeWords.length;
     renderSingleCard();
   });
   renderSingleCard();
 }
 
 // ===== EX2: Matching pairs (no audio) =====
-let matchSelected = null;
-let matchedCount = 0;
-
 function renderMatch() {
+  const activeWords = getActiveWords();
   const container = document.getElementById('match-columns');
   container.innerHTML = '';
   matchSelected = null;
   matchedCount = 0;
 
-  const shuffledWords = shuffle([...words]);
+  const shuffledWords = shuffle([...activeWords]);
   const enItems = shuffledWords.map(w => ({ text: w.en, type: 'en', id: w.id }));
   const ruItems = shuffle(shuffledWords).map(w => ({ text: w.ru, type: 'ru', id: w.id }));
   const allItems = shuffle([...enItems, ...ruItems]);
@@ -1117,7 +1230,7 @@ function selectMatch(el) {
     updateWordProgress(el.dataset.id, true);
     matchSelected = null;
 
-    if (matchedCount === words.length) {
+    if (matchedCount === getActiveWords().length) {
       setTimeout(() => { launchConfetti(); checkCompletion(); }, 300);
     }
   } else {
@@ -1136,16 +1249,17 @@ function selectMatch(el) {
 
 // ===== EX3: Translation EN -> RU (no audio) =====
 function renderTranslate() {
+  const activeWords = getActiveWords();
   const container = document.getElementById('quiz-translate');
   container.innerHTML = '';
-  const list = shuffle([...words]);
+  const list = shuffle([...activeWords]);
 
   list.forEach((word, i) => {
     const item = document.createElement('div');
     item.className = 'quiz-item';
 
     let options = [word.ru];
-    const others = shuffle(words.filter(w => w.en !== word.en));
+    const others = shuffle(activeWords.filter(w => w.en !== word.en));
     for (const o of others) {
       if (options.length >= 4) break;
       if (!options.includes(o.ru)) options.push(o.ru);
@@ -1183,16 +1297,17 @@ function renderTranslate() {
 
 // ===== EX4: Translation RU -> EN (no audio) =====
 function renderRuEn() {
+  const activeWords = getActiveWords();
   const container = document.getElementById('quiz-ruen');
   container.innerHTML = '';
-  const list = shuffle([...words]);
+  const list = shuffle([...activeWords]);
 
   list.forEach((word, i) => {
     const item = document.createElement('div');
     item.className = 'quiz-item';
 
     let options = [word.en];
-    const others = shuffle(words.filter(w => w.en !== word.en));
+    const others = shuffle(activeWords.filter(w => w.en !== word.en));
     for (const o of others) {
       if (options.length >= 4) break;
       if (!options.includes(o.en)) options.push(o.en);
@@ -1229,12 +1344,11 @@ function renderRuEn() {
 }
 
 // ===== EX5: Insert into sentences (no audio) =====
-let sentencesAnsweredCount = 0;
-
 function renderSentences() {
   const container = document.getElementById('fill-blanks');
   container.innerHTML = '';
-  const sentences = shuffle([...fillSentences]);
+  const sentences = shuffle(getActiveFillSentences());
+  sentencesAnsweredCount = 0;
   document.getElementById('ex-sentence-badge').textContent = `0 / ${sentences.length}`;
 
   sentences.forEach((item, i) => {
@@ -1284,18 +1398,19 @@ function renderSentences() {
 
 // ===== EX6: Insert into text by meaning (cloze, no audio) =====
 function renderCloze() {
+  const data = getActiveClozeData();
   const container = document.getElementById('cloze-text');
   container.innerHTML = '';
-  const pool = shuffle([...clozeAnswers]);
+  const pool = shuffle([...data.answers]);
 
-  let html = clozeParts[0];
-  clozeAnswers.forEach((answer, i) => {
+  let html = data.parts[0];
+  data.answers.forEach((answer, i) => {
     const options = shuffle([...pool]);
     html += `<select class="cloze-select" id="cloze-${i}" data-answer="${answer}">
       <option value="">—</option>
       ${options.map(o => `<option value="${o}">${o}</option>`).join('')}
     </select>`;
-    html += clozeParts[i + 1];
+    html += data.parts[i + 1];
   });
   container.innerHTML = html;
 
@@ -1304,18 +1419,18 @@ function renderCloze() {
   btn.textContent = 'Проверить';
   btn.onclick = () => {
     let correctCount = 0;
-    clozeAnswers.forEach((answer, i) => {
+    data.answers.forEach((answer, i) => {
       const sel = document.getElementById(`cloze-${i}`);
       sel.disabled = true;
       if (sel.value === answer) {
         sel.classList.add('correct');
         correctCount++;
-        updateWordProgress(clozeWordIds[i], true);
+        updateWordProgress(data.wordIds[i], true);
       } else {
         sel.classList.add('wrong');
       }
     });
-    totalQuestions += clozeAnswers.length;
+    totalQuestions += data.answers.length;
     totalScore += correctCount;
     btn.disabled = true;
     updateProgress();
@@ -1324,13 +1439,10 @@ function renderCloze() {
 }
 
 // ===== EX7: Unscramble (no audio) =====
-let unscrambleAnsweredCount = 0;
-
 function renderUnscramble() {
   const container = document.getElementById('unscramble-items');
   container.innerHTML = '';
-  unscrambleAnsweredCount = 0;
-  const list = shuffle([...unscrambleWords]);
+  const list = shuffle(getActiveUnscrambleWords());
 
   list.forEach((word, i) => {
     const target = word.en;
@@ -1372,7 +1484,6 @@ function renderUnscramble() {
         if (!built.includes(null)) {
           const guess = built.join('').toLowerCase();
           totalQuestions++;
-          unscrambleAnsweredCount++;
           lettersEl.querySelectorAll('.letter-tile').forEach(t => t.classList.add('answered'));
           div.querySelector(`#unscramble-reset-${i}`).classList.add('hidden');
           if (guess === target.toLowerCase()) {
@@ -1402,7 +1513,7 @@ function renderUnscramble() {
 function renderWrite() {
   const container = document.getElementById('write-items');
   container.innerHTML = '';
-  const list = shuffle([...writeItems]);
+  const list = shuffle(getActiveWriteItems());
 
   list.forEach((item, i) => {
     const div = document.createElement('div');
@@ -1440,6 +1551,36 @@ function renderWrite() {
   });
 }
 
+// ===== Tabs =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentPart = tab.dataset.part;
+    singleIndex = 0;
+    totalScore = 0;
+    totalQuestions = 0;
+    computeExpectedTotal();
+    computeWordStats();
+    updateProgress();
+    document.getElementById('results').classList.add('hidden');
+    sectionIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+function computeExpectedTotal() {
+  const activeWords = getActiveWords();
+  expectedTotal = activeWords.length /* match */
+    + activeWords.length /* translate en-ru */
+    + activeWords.length /* translate ru-en */
+    + getActiveFillSentences().length
+    + getActiveClozeData().answers.length
+    + getActiveUnscrambleWords().length
+    + getActiveWriteItems().length;
+}
+
 // ===== Results =====
 const sectionIds = ['ex1', 'ex-match', 'ex-translate', 'ex-ruen', 'ex-sentence', 'ex-cloze', 'ex-unscramble', 'ex-write'];
 
@@ -1463,9 +1604,10 @@ function showResults() {
   document.getElementById('results-score').textContent = `Правильно: ${totalScore} из ${totalQuestions} (${pct}%)`;
 }
 
-function restartAll() {
+function restartPart() {
   totalScore = 0;
   totalQuestions = 0;
+  singleIndex = 0;
   computeWordStats();
   updateProgress();
   sectionIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
@@ -1495,29 +1637,18 @@ function launchConfetti() {
 // ===== INIT =====
 function renderAll() {
   renderWordGrid();
-  singleIndex = 0;
-  renderSingleCard();
+  initSingleCards();
   renderMatch();
   renderTranslate();
   renderRuEn();
-  sentencesAnsweredCount = 0;
   renderSentences();
   renderCloze();
   renderUnscramble();
   renderWrite();
 }
 
-expectedTotal = words.length /* match */
-  + words.length /* translate en-ru */
-  + words.length /* translate ru-en */
-  + fillSentences.length
-  + clozeAnswers.length
-  + unscrambleWords.length
-  + writeItems.length;
-
-document.getElementById('ex1-badge').textContent = `${words.length} слов`;
+computeExpectedTotal();
 computeWordStats();
-initSingleCards();
 renderAll();
 </script>
 
